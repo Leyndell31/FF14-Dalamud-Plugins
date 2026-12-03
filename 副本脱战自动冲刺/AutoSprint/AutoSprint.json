@@ -11,5 +11,5 @@
   "LoadSync": false,
   "LoadPriority": 0,
   "SuppressWarnings": true,
-  "Punchline": "副本中未进入战斗状态时自动使用冲刺"
+  "Punchline": "副本中脱战自动疾跑"
 }
