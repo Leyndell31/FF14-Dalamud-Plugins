@@ -1,0 +1,15 @@
+{
+  "Author": "AkhMorn",
+  "Name": "跨服小队列表优化",
+  "InternalName": "PartyListOptimization",
+  "AssemblyVersion": "1.0.0.1",
+  "Description": "让跨服小队列表像本地小队列表一样可点击：左键选中队员，右键打开队员菜单。",
+  "Punchline": "跨服小队列表也能点选和右键了。",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "Tags": [ "小队", "跨服", "界面" ],
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "LoadPriority": 0,
+  "SuppressWarnings": true
+}

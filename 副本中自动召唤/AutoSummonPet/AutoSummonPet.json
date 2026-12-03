@@ -1,0 +1,15 @@
+{
+  "Author": "AkhMorn",
+  "Name": "副本中自动召唤",
+  "InternalName": "AutoSummonPet",
+  "AssemblyVersion": "1.0.1.1",
+  "Description": "在副本中不处于战斗时自动召唤宝石兽和小仙女，死亡后复活也会自动补召唤。",
+  "Punchline": "副本中自动召唤宠物",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "Tags": [ "自动化", "召唤", "副本" ],
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "LoadPriority": 0,
+  "SuppressWarnings": true
+}

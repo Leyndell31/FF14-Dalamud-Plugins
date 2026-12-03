@@ -1,0 +1,19 @@
+# 强调显示自身Buff
+
+让「状态效果：强化状态」里自己给出的 Buff 排在最前，并把图标放大 50%，方便看清自己身上挂着的增益。
+
+## 安装
+
+在卫月「设置 → 插件仓库」添加本仓库库链后搜索「强调显示自身Buff」安装；
+或从 [Release](https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/tag/FocusOnYourBuffs) 下载 zip 手动安装。
+
+## 源码与构建
+
+源码在 [`FocusOnYourBuffs/`](FocusOnYourBuffs/)，使用 `Dalamud.CN.NET.Sdk/15.0.0`（卫月 API 15）。
+在仓库根目录执行：
+
+```powershell
+.\build.ps1 -Plugin FocusOnYourBuffs
+```
+
+产物 `FocusOnYourBuffs\bin\Debug\FocusOnYourBuffs.dll` + `.json`，填进卫月「开发插件位置」即可调试。当前版本 1.0.0.1。

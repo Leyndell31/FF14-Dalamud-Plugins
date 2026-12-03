@@ -1,0 +1,15 @@
+{
+  "Author": "AkhMorn",
+  "Name": "自定义玩家名称",
+  "InternalName": "PlayerNameDIY",
+  "AssemblyVersion": "1.0.0.1",
+  "Description": "自定义铭牌、聊天框、目标信息栏等界面中的玩家名称、称号及部队简称。",
+  "Punchline": "自定义所有界面中的玩家名称、称号和部队简称。",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "Tags": [ "姓名", "铭牌", "聊天", "职业", "自定义" ],
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "LoadPriority": 0,
+  "SuppressWarnings": true
+}

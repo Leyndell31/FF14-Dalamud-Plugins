@@ -1,0 +1,19 @@
+{
+  "Author": "AkhMorn",
+  "Name": "读条滑步提示",
+  "InternalName": "CastSlideHUD",
+  "AssemblyVersion": "1.0.0.1",
+  "Punchline": "玩家读条滑步点可视化",
+  "Description": "在玩家读条剩余 0.5 秒的位置显示红绿滑步提示方框。",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "Tags": [
+    "FF14",
+    "Dalamud",
+    "滑步"
+  ],
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "LoadPriority": 0,
+  "SuppressWarnings": true
+}

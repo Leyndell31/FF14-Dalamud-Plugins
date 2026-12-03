@@ -1,0 +1,15 @@
+{
+  "Author": "AkhMorn",
+  "Name": "副本脱战自动冲刺",
+  "InternalName": "AutoSprint",
+  "AssemblyVersion": "1.0.0.1",
+  "Description": "当你在副本中脱离战斗时，自动开启疾跑，节省操作。",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "Tags": [ "自动化", "移动", "副本" ],
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "LoadPriority": 0,
+  "SuppressWarnings": true,
+  "Punchline": "副本中未进入战斗状态时自动使用冲刺"
+}

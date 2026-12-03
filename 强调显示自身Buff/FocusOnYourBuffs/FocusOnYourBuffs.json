@@ -1,0 +1,15 @@
+{
+  "Author": "AkhMorn",
+  "Name": "强调显示自身Buff",
+  "InternalName": "FocusOnYourBuffs",
+  "AssemblyVersion": "1.0.0.1",
+  "Description": "让「状态效果：强化状态」里自己给的Buff排在最前，并把图标放大50%。",
+  "Punchline": "优先显示来自于自身的Buff并放大图标。",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "Tags": [ "自动化" ],
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "LoadPriority": 0,
+  "SuppressWarnings": true
+}
