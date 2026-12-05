@@ -39,3 +39,11 @@
 
 > 注意：第 3 条的 `AtkValues` 数量与布局跟随客户端版本。若国服大版本更新后邮件窗口打不开或崩溃，
 > 需要用 `IAddonLifecycle` 监听 `LetterList` 的 setup 重新抓一次参数。
+
+## 致谢
+
+功能灵感来自 Omni Toolbox（作者 YouShux）的「虚空莫古邮件」模块，已征得作者同意复刻该功能。
+
+本插件**没有使用 Omni Toolbox 的任何代码**（该项目未开源）。实现完全基于公开接口与游戏运行时行为独立完成：
+`Dalamud` API 15、`FFXIVClientStructs` 的 `RaptureAtkModule` / `AgentLetter` / `AtkUnitBase`，
+以及用 `IAddonLifecycle` 观察游戏自身打开该窗口时传入的参数。仓库内不含任何反编译或复制自第三方插件的代码。
