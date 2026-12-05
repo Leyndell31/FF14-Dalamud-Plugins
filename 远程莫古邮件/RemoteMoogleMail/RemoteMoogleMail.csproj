@@ -1,0 +1,15 @@
+<Project Sdk="Dalamud.CN.NET.Sdk/15.0.0">
+
+	<PropertyGroup>
+		<Version>1.0.0.1</Version>
+		<AssemblyName>RemoteMoogleMail</AssemblyName>
+		<RootNamespace>RemoteMoogleMail</RootNamespace>
+		<LangVersion>latest</LangVersion>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+
+</Project>
+

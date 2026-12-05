@@ -1,0 +1,15 @@
+{
+  "Author": "AkhMorn",
+  "Name": "远程莫古邮件",
+  "InternalName": "RemoteMoogleMail",
+  "AssemblyVersion": "1.0.0.1",
+  "Description": "在任意地图直接打开莫古邮件窗口，不需要靠近邮差莫古力。",
+  "Punchline": "随时随地收发邮件。",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "Tags": [ "实用工具" ],
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "LoadPriority": 0,
+  "SuppressWarnings": true
+}

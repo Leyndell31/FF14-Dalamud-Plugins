@@ -20,6 +20,7 @@ https://raw.githubusercontent.com/Leyndell31/FF14-Dalamud-Plugins/refs/heads/mai
 | 自定义玩家名称 | 改铭牌、聊天框、目标信息栏里的名字/称号 | [自定义玩家名称](自定义玩家名称/PlayerNameDIY) |
 | 强调显示自身Buff | 自己给的 Buff 排最前并放大图标 | [强调显示自身Buff](强调显示自身Buff/FocusOnYourBuffs) |
 | 跨服小队列表优化 | 跨服小队列表也能左键选中、右键菜单 | [跨服小队列表优化](跨服小队列表优化/PartyListOptimization) |
+| 远程莫古邮件 | 任意地图打开莫古邮件窗口（DTR 左键或 `/mmail`） | [远程莫古邮件](远程莫古邮件/RemoteMoogleMail) |
 
 ## 构建
 
