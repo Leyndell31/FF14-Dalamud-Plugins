@@ -76,5 +76,18 @@
     "DownloadLinkInstall": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/PartyListOptimization/PartyListOptimization.zip",
     "DownloadLinkUpdate": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/PartyListOptimization/PartyListOptimization.zip",
     "Punchline": "跨服小队列表也能点选和右键了。"
+  },
+  {
+    "Author": "AkhMorn",
+    "Name": "远程莫古邮件",
+    "InternalName": "RemoteMoogleMail",
+    "AssemblyVersion": "1.0.0.1",
+    "ApplicableVersion": "any",
+    "DalamudApiLevel": 15,
+    "Description": "在任意地图直接打开莫古邮件窗口，不需要靠近邮差莫古力。左键点击服务器信息栏的「远程邮件」，或使用 /mmail 命令。",
+    "RepoUrl": "https://github.com/Leyndell31/FF14-Dalamud-Plugins",
+    "DownloadLinkInstall": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/RemoteMoogleMail/RemoteMoogleMail.zip",
+    "DownloadLinkUpdate": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/RemoteMoogleMail/RemoteMoogleMail.zip",
+    "Punchline": "随时随地收发邮件。"
   }
 ]
