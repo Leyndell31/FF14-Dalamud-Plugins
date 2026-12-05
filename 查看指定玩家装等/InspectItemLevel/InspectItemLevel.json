@@ -1,0 +1,15 @@
+{
+  "Author": "AkhMorn",
+  "Name": "查看指定玩家装等",
+  "InternalName": "InspectItemLevel",
+  "AssemblyVersion": "1.0.0.0",
+  "Description": "在“检视”界面显示目标玩家的平均品级（装等），位置与“角色”界面的品级显示保持一致。",
+  "Punchline": "检视别人时直接看到他的装等。",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "Tags": [ "界面美化", "工具" ],
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "LoadPriority": 0,
+  "SuppressWarnings": true
+}

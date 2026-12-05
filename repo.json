@@ -89,5 +89,18 @@
     "DownloadLinkInstall": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/RemoteMoogleMail/RemoteMoogleMail.zip",
     "DownloadLinkUpdate": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/RemoteMoogleMail/RemoteMoogleMail.zip",
     "Punchline": "随时随地收发邮件。"
+  },
+  {
+    "Author": "AkhMorn",
+    "Name": "查看指定玩家装等",
+    "InternalName": "InspectItemLevel",
+    "AssemblyVersion": "1.0.0.0",
+    "ApplicableVersion": "any",
+    "DalamudApiLevel": 15,
+    "Description": "在“检视”界面显示目标玩家的平均品级（装等），位置、字体、颜色与“角色”界面的品级标识一致。",
+    "RepoUrl": "https://github.com/Leyndell31/FF14-Dalamud-Plugins",
+    "DownloadLinkInstall": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/InspectItemLevel/InspectItemLevel.zip",
+    "DownloadLinkUpdate": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/InspectItemLevel/InspectItemLevel.zip",
+    "Punchline": "检视别人时直接看到他的装等。"
   }
 ]
