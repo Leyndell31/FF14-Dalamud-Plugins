@@ -102,18 +102,5 @@
     "DownloadLinkInstall": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/InspectItemLevel/InspectItemLevel.zip",
     "DownloadLinkUpdate": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/InspectItemLevel/InspectItemLevel.zip",
     "Punchline": "检视别人时直接看到他的装等。"
-  },
-  {
-    "Author": "AkhMorn",
-    "Name": "坐骑模型替换",
-    "InternalName": "MountModelSwap",
-    "AssemblyVersion": "1.0.0.0",
-    "ApplicableVersion": "any",
-    "DalamudApiLevel": 15,
-    "Description": "把任意坐骑的模型和上下坐骑音效替换到你当前坐骑上，不改真实骑乘状态，可正常飞行、下坐骑和换图。",
-    "RepoUrl": "https://github.com/Leyndell31/FF14-Dalamud-Plugins",
-    "DownloadLinkInstall": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/MountModelSwap/MountModelSwap.zip",
-    "DownloadLinkUpdate": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/MountModelSwap/MountModelSwap.zip",
-    "Punchline": "长期把你的坐骑替换成任意坐骑的模型和音效。"
   }
 ]
