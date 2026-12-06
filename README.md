@@ -22,6 +22,7 @@ https://raw.githubusercontent.com/Leyndell31/FF14-Dalamud-Plugins/refs/heads/mai
 | 跨服小队列表优化 | 跨服小队列表也能左键选中、右键菜单 | [跨服小队列表优化](跨服小队列表优化/PartyListOptimization) |
 | 远程莫古邮件 | 任意地图打开莫古邮件窗口（DTR 左键或 `/mmail`） | [远程莫古邮件](远程莫古邮件/RemoteMoogleMail) |
 | 查看指定玩家装等 | 检视界面显示对方平均品级（✿0000） | [查看指定玩家装等](查看指定玩家装等/InspectItemLevel) |
+| 坐骑模型替换 | 把坐骑换成任意坐骑的模型和上下坐骑音效 | [坐骑模型替换](坐骑模型替换/MountModelSwap) |
 
 ## 构建
 
