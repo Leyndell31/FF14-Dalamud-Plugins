@@ -55,7 +55,7 @@
     "Author": "AkhMorn",
     "Name": "强调显示自身Buff",
     "InternalName": "FocusOnYourBuffs",
-    "AssemblyVersion": "1.0.0.3",
+    "AssemblyVersion": "1.0.0.4",
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "Description": "让「状态效果：强化状态」里自己给的Buff排在最前，并把图标放大50%。",

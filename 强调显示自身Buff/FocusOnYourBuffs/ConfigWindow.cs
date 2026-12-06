@@ -64,8 +64,8 @@ namespace FocusOnYourBuffs
             }
 
             ImGui.TextUnformatted("不勾选：保持游戏原生顺序（按状态表的显示优先度）。");
-            ImGui.TextUnformatted("勾选后：只在出现新的自身Buff时重排一次，无倒计时的（如守护）排最后；");
-            ImGui.TextUnformatted("倒计时递减不会触发重排，其余非自身Buff始终排在后面、顺序不变。");
+            ImGui.TextUnformatted("勾选后：出现新的自身Buff、或已有Buff续时（如战场风暴 30→60 秒）时重排一次，");
+            ImGui.TextUnformatted("无倒计时的（如守护）排最后；倒计时自然递减不会触发重排，其余非自身Buff顺序不变。");
 
             ImGui.Spacing();
             ImGui.TextUnformatted("作用对象：状态效果 - 强化状态（HUD 上的自身 Buff 栏）");

@@ -44,6 +44,9 @@ namespace FocusOnYourBuffs
         /// <summary>浮点比较容差。</summary>
         private const float CompareEpsilon = 0.5f;
 
+        /// <summary>续时判定：剩余时间比上一次看到的增加超过该秒数，视为续时（而非自然倒计时）。</summary>
+        private const float RefreshThresholdSeconds = 1.0f;
+
         /// <summary>间距未知时的兜底图标尺寸。</summary>
         private const float FallbackPitch = 32f;
 
@@ -74,6 +77,9 @@ namespace FocusOnYourBuffs
 
         // 「按剩余时间升序」模式下，自身Buff的显示顺序（按 StatusId 持久化，只在出现新 Buff 时重排）
         private readonly List<uint> _selfOrder = new();
+
+        // 上一次看到的剩余时间，用于识别「续时」（同一 StatusId 剩余时间明显变大）
+        private readonly Dictionary<uint, float> _lastRemaining = new();
 
         private bool _baseCaptured;
         private nint _cachedAddon;
@@ -204,6 +210,7 @@ namespace FocusOnYourBuffs
             _cachedAddon = 0;
             _lastFilterMode = -1;
             _selfOrder.Clear();
+            _lastRemaining.Clear();
             _sortPending = false;
             Array.Clear(_writtenValid, 0, _writtenValid.Length);
             _scaledNodes.Clear();
@@ -440,6 +447,7 @@ namespace FocusOnYourBuffs
             else
             {
                 _selfOrder.Clear();
+                _lastRemaining.Clear();
                 _sortPending = false;
 
                 for (int slot = 0; slot < count; slot++)
@@ -573,7 +581,24 @@ namespace FocusOnYourBuffs
             {
                 for (int slot = 0; slot < count; slot++)
                 {
-                    if (isSelf[slot] && !_selfOrder.Contains(statusIds[displayed[slot]]))
+                    if (!isSelf[slot])
+                    {
+                        continue;
+                    }
+
+                    int index = displayed[slot];
+                    uint id = statusIds[index];
+
+                    if (!_selfOrder.Contains(id))
+                    {
+                        // 出现新的自身Buff
+                        needSort = true;
+                        break;
+                    }
+
+                    // 已有Buff续时（剩余时间明显变大，例如战场风暴 30→60 秒）：也重排一次
+                    if (_lastRemaining.TryGetValue(id, out float lastRemaining) &&
+                        remainings[index] > lastRemaining + RefreshThresholdSeconds)
                     {
                         needSort = true;
                         break;
@@ -589,6 +614,7 @@ namespace FocusOnYourBuffs
             if (!needSort)
             {
                 PruneSelfOrder(statusIds, displayed, isSelf, count);
+                RememberRemaining(statusIds, remainings, displayed, isSelf, count);
                 return;
             }
 
@@ -641,6 +667,27 @@ namespace FocusOnYourBuffs
 
             _sortPending = newZero;
             _sortPendingUntil = newZero ? DateTime.Now.AddMilliseconds(500) : DateTime.MinValue;
+
+            // 重排后重建「上次看到的剩余时间」，供下一帧识别续时
+            _lastRemaining.Clear();
+            RememberRemaining(statusIds, remainings, displayed, isSelf, count);
+        }
+
+        /// <summary>
+        /// 记录本帧各自身Buff的剩余时间，下一帧用来判断是否发生续时。
+        /// </summary>
+        private void RememberRemaining(Span<uint> statusIds, Span<float> remainings, Span<int> displayed, Span<bool> isSelf, int count)
+        {
+            for (int slot = 0; slot < count; slot++)
+            {
+                if (!isSelf[slot])
+                {
+                    continue;
+                }
+
+                int index = displayed[slot];
+                _lastRemaining[statusIds[index]] = remainings[index];
+            }
         }
 
         /// <summary>
@@ -708,6 +755,7 @@ namespace FocusOnYourBuffs
                 if (!found)
                 {
                     _selfOrder.RemoveAt(i);
+                    _lastRemaining.Remove(id);
                 }
             }
         }
