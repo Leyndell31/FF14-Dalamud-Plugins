@@ -2,6 +2,9 @@
 
 让「状态效果：强化状态」里自己给出的 Buff 排在最前，并把图标放大 50%，方便看清自己身上挂着的增益。
 
+多变迷宫（如「商客奇谭」）里可以携带多变技能，这些「设置多变XX」状态会常驻 Buff 栏并占据前排位置。
+插件默认把它们当作非自身 Buff 处理（不放大、排到自身 Buff 之后），可在设置里用「忽略多变技能状态」开关关闭该行为。
+
 ## 安装
 
 在卫月「设置 → 插件仓库」添加本仓库库链后搜索「强调显示自身Buff」安装；
@@ -16,4 +19,4 @@
 .\build.ps1 -Plugin FocusOnYourBuffs
 ```
 
-产物 `FocusOnYourBuffs\bin\Debug\FocusOnYourBuffs.dll` + `.json`，填进卫月「开发插件位置」即可调试。当前版本 1.0.0.1。
+产物 `FocusOnYourBuffs\bin\Debug\FocusOnYourBuffs.dll` + `.json`，填进卫月「开发插件位置」即可调试。当前版本 1.0.0.2。

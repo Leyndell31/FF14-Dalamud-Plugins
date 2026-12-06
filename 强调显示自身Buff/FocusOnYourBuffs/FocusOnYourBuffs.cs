@@ -69,14 +69,16 @@ namespace FocusOnYourBuffs
         // 被我们放大过的节点，用于在不再需要放大时还原
         private readonly HashSet<nint> _scaledNodes = new();
 
-        // 状态分类缓存（StatusId -> (StatusCategory, CanIncreaseRewards, PartyListPriority)）
-        private readonly Dictionary<uint, (byte Category, byte Rewards, byte Priority)> _statusKindCache = new();
+        // 状态分类缓存（StatusId -> 分类/奖励/优先级/是否隐藏/是否多变技能标记）
+        private readonly Dictionary<uint, StatusKind> _statusKindCache = new();
 
         private bool _baseCaptured;
         private nint _cachedAddon;
         private int _lastFilterMode = -1;
+        private bool _lastFilterMatched = true;
         private DateTime _lastErrorLogTime = DateTime.MinValue;
         private DateTime _lastFilterWarnTime = DateTime.MinValue;
+        private DateTime _lastDiagnosticLogTime = DateTime.MinValue;
 
         public FocusOnYourBuffs(
             IAddonLifecycle addonLifecycle,
@@ -274,6 +276,7 @@ namespace FocusOnYourBuffs
             // 必须跳过空槽。得到的是「施加顺序」，而游戏的实际显示顺序是按 PartyListPriority 降序排的，
             // 所以下面还要再排一次。
             Span<bool> selfFlags = stackalloc bool[MaxStatuses];
+            Span<bool> variantFlags = stackalloc bool[MaxStatuses];
             Span<byte> categories = stackalloc byte[MaxStatuses];
             Span<byte> rewards = stackalloc byte[MaxStatuses];
             Span<byte> priorities = stackalloc byte[MaxStatuses];
@@ -287,8 +290,17 @@ namespace FocusOnYourBuffs
                     continue;
                 }
 
-                selfFlags[total] = status.SourceId == selfId;
                 var kind = GetStatusKind(status);
+
+                // 图标为 0 的状态（例如多变迷宫的 3355/3356）游戏根本不会画在栏里，
+                // 把它们算进候选会让「可见图标数」对不上，进而让后面整排槽位映射错位。
+                if (kind.Hidden)
+                {
+                    continue;
+                }
+
+                selfFlags[total] = status.SourceId == selfId;
+                variantFlags[total] = kind.Variant;
                 categories[total] = kind.Category;
                 rewards[total] = kind.Rewards;
                 priorities[total] = kind.Priority;
@@ -308,15 +320,31 @@ namespace FocusOnYourBuffs
                 return;
             }
 
+            if (!_lastFilterMatched)
+            {
+                LogMismatchDiagnostics(visibleCount);
+            }
+
             // 按 PartyListPriority 降序稳定排序，得到游戏实际的显示顺序
             SortByPriority(displayed, displayedCount, priorities);
 
             int count = Math.Min(displayedCount, visibleCount);
 
             Span<bool> isSelf = stackalloc bool[MaxIconSlots];
+            bool ignoreVariant = _config.IgnoreVariantSkills;
             for (int slot = 0; slot < count; slot++)
             {
-                isSelf[slot] = selfFlags[displayed[slot]];
+                int index = displayed[slot];
+                bool self = selfFlags[index];
+
+                // 多变迷宫的「设置多变XX」只是技能携带标记：开关打开时按「非自身」处理，
+                // 既不放大，也会被排到真正的自身 Buff 后面。
+                if (self && ignoreVariant && variantFlags[index])
+                {
+                    self = false;
+                }
+
+                isSelf[slot] = self;
             }
 
             // 按基准 Y 给槽位分行
@@ -446,6 +474,21 @@ namespace FocusOnYourBuffs
                 _writtenY[srcSlot] = y;
                 _writtenValid[srcSlot] = true;
             }
+
+            // 超出当前显示数量的槽位如果被我们放大过，恢复缩放，
+            // 避免 Buff 消失后节点残留放大效果、下次被游戏复用时显示异常。
+            for (int slot = count; slot < MaxIconSlots; slot++)
+            {
+                var node = nodeList[FirstIconNodeIndex - slot];
+                if (node == null || !_scaledNodes.Remove((nint)node))
+                {
+                    continue;
+                }
+
+                node->ScaleX = 1f;
+                node->ScaleY = 1f;
+                node->DrawFlags |= 1u;
+            }
         }
 
         /// <summary>
@@ -520,6 +563,7 @@ namespace FocusOnYourBuffs
                 _pluginLog.Debug($"[{Name}] 采用筛选规则「{DescribeFilterMode(mode)}」（可见图标 {visibleCount} 个）。");
             }
 
+            _lastFilterMatched = mode >= 0;
             _lastFilterMode = mode;
 
             int count = 0;
@@ -671,7 +715,12 @@ namespace FocusOnYourBuffs
             }
         }
 
-        private (byte Category, byte Rewards, byte Priority) GetStatusKind(IStatus status)
+        /// <summary>
+        /// 状态在数据表里的关键属性，缓存起来避免每帧读 Excel。
+        /// </summary>
+        private readonly record struct StatusKind(byte Category, byte Rewards, byte Priority, bool Hidden, bool Variant);
+
+        private StatusKind GetStatusKind(IStatus status)
         {
             if (_statusKindCache.TryGetValue(status.StatusId, out var cached))
             {
@@ -681,6 +730,8 @@ namespace FocusOnYourBuffs
             byte category = 1;
             byte rewards = 0;
             byte priority = 0;
+            bool hidden = false;
+            bool variant = false;
 
             try
             {
@@ -690,6 +741,12 @@ namespace FocusOnYourBuffs
                     category = row.StatusCategory;
                     rewards = row.CanIncreaseRewards;
                     priority = row.PartyListPriority;
+
+                    // 图标为 0 的状态游戏不会画在状态栏里（多变迷宫的 3355/3356 就是这种）
+                    hidden = row.Icon == 0;
+
+                    // 多变迷宫的「设置多变XX」：技能携带标记，不是战斗增益
+                    variant = IsVariantSettingStatus(row);
                 }
             }
             catch (Exception ex)
@@ -697,9 +754,81 @@ namespace FocusOnYourBuffs
                 _pluginLog.Warning($"[{Name}] 读取状态 {status.StatusId} 数据失败: {ex.Message}");
             }
 
-            var result = (category, rewards, priority);
+            var result = new StatusKind(category, rewards, priority, hidden, variant);
             _statusKindCache[status.StatusId] = result;
             return result;
+        }
+
+        /// <summary>
+        /// 判断是否为多变迷宫的「设置多变XX」标记状态（优先级 1~6，会常驻强化状态栏）。
+        /// 名称前缀覆盖以后新增的多变技能；ID 兜底用于名称被改动的情况。
+        /// </summary>
+        private static bool IsVariantSettingStatus(Lumina.Excel.Sheets.Status row)
+        {
+            if (row.Name.ToString().StartsWith("设置多变", StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            return row.RowId is >= 3565 and <= 3569 or 4892;
+        }
+
+        /// <summary>
+        /// 筛选规则和可见图标数对不上时，把完整状态列表写进日志，
+        /// 之后看 dalamud.log 就能定位，不需要用户手动执行 /foyb dump。
+        /// </summary>
+        private void LogMismatchDiagnostics(int visibleCount)
+        {
+            if ((DateTime.Now - _lastDiagnosticLogTime).TotalSeconds < 30)
+            {
+                return;
+            }
+
+            _lastDiagnosticLogTime = DateTime.Now;
+
+            var player = _objectTable.LocalPlayer;
+            if (player == null)
+            {
+                return;
+            }
+
+            var sb = new StringBuilder();
+            sb.AppendLine(
+                $"[{Name}] 可见图标数({visibleCount})与状态列表对不上，暂用「{DescribeFilterMode(_lastFilterMode)}」。状态明细：");
+
+            var selfId = player.EntityId;
+            int index = 0;
+            for (int i = 0; i < player.StatusList.Length; i++)
+            {
+                var status = player.StatusList[i];
+                if (status == null || status.StatusId == 0)
+                {
+                    continue;
+                }
+
+                var kind = GetStatusKind(status);
+                var name = "?";
+
+                try
+                {
+                    var data = status.GameData;
+                    if (data.IsValid && data.ValueNullable is { } row)
+                    {
+                        name = row.Name.ToString();
+                    }
+                }
+                catch
+                {
+                    // 名称读不到就忽略
+                }
+
+                sb.AppendLine(
+                    $"  #{index:D2} id={status.StatusId} {name} cat={kind.Category} rew={kind.Rewards} prio={kind.Priority} " +
+                    $"iconHidden={kind.Hidden} variant={kind.Variant} src={status.SourceId:X8} 自身={(status.SourceId == selfId ? "是" : "否")}");
+                index++;
+            }
+
+            _pluginLog.Info(sb.ToString());
         }
 
         private void DumpStatus()
@@ -716,7 +845,7 @@ namespace FocusOnYourBuffs
             {
                 sb.AppendLine($"玩家 EntityId={player.EntityId:X8}，StatusList.Length={player.StatusList.Length}（含空槽）");
 
-                var entries = new List<(int ArrIndex, uint StatusId, string Name, byte Category, byte Rewards, byte Priority, bool IsSelf)>();
+                var entries = new List<(uint StatusId, string Name, byte Category, byte Rewards, byte Priority, bool IsSelf, bool Hidden, bool Variant)>();
 
                 for (int i = 0; i < player.StatusList.Length; i++)
                 {
@@ -742,32 +871,43 @@ namespace FocusOnYourBuffs
                     }
 
                     bool isSelf = status.SourceId == player.EntityId;
-                    entries.Add((i, status.StatusId, name, kind.Category, kind.Rewards, kind.Priority, isSelf));
+                    entries.Add((status.StatusId, name, kind.Category, kind.Rewards, kind.Priority, isSelf, kind.Hidden, kind.Variant));
 
                     sb.AppendLine(
                         $"状态[{i:D2}]: StatusId={status.StatusId} {name} cat={kind.Category} rewards={kind.Rewards} prio={kind.Priority} " +
+                        $"iconHidden={kind.Hidden} variant={kind.Variant} " +
                         $"SourceId={status.SourceId:X8} 自身={(isSelf ? "是" : "否")} 剩余={status.RemainingTime:F1}");
                 }
 
-                sb.AppendLine($"有效状态数量={entries.Count}，当前筛选规则=「{DescribeFilterMode(_lastFilterMode)}」");
+                sb.AppendLine(
+                    $"有效状态数量={entries.Count}，当前筛选规则=「{DescribeFilterMode(_lastFilterMode)}」，" +
+                    $"忽略多变技能状态={(_config.IgnoreVariantSkills ? "是" : "否")}");
 
-                // 预测「强化状态」栏的显示顺序（筛选 + 按 PartyListPriority 降序）
-                var ordered = new List<(uint StatusId, string Name, byte Priority, bool IsSelf)>();
+                // 预测「强化状态」栏的显示顺序（去掉不显示的状态 + 按 PartyListPriority 降序）
+                var ordered = new List<(uint StatusId, string Name, byte Priority, bool IsSelf, bool Variant)>();
                 foreach (var entry in entries)
                 {
+                    if (entry.Hidden)
+                    {
+                        continue;
+                    }
+
                     if (MatchesFilter(_lastFilterMode < 0 ? 1 : _lastFilterMode, entry.Category, entry.Rewards))
                     {
-                        ordered.Add((entry.StatusId, entry.Name, entry.Priority, entry.IsSelf));
+                        ordered.Add((entry.StatusId, entry.Name, entry.Priority, entry.IsSelf, entry.Variant));
                     }
                 }
 
                 ordered.Sort((a, b) => b.Priority.CompareTo(a.Priority));
 
-                sb.AppendLine("预测「强化状态」栏显示顺序（左→右）：");
+                sb.AppendLine("预测「强化状态」栏显示顺序（游戏顺序，左→右）：");
                 for (int i = 0; i < ordered.Count && i < MaxIconSlots; i++)
                 {
                     var item = ordered[i];
-                    sb.AppendLine($"  {i:D2}: {item.Name} (StatusId={item.StatusId} prio={item.Priority} 自身={(item.IsSelf ? "是" : "否")})");
+                    bool ignore = _config.IgnoreVariantSkills && item.Variant && item.IsSelf;
+                    sb.AppendLine(
+                        $"  {i:D2}: {item.Name} (StatusId={item.StatusId} prio={item.Priority} 自身={(item.IsSelf ? "是" : "否")}" +
+                        $"{(ignore ? " 插件忽略=是" : string.Empty)})");
                 }
             }
 

@@ -14,7 +14,7 @@ namespace FocusOnYourBuffs
         {
             _config = config;
 
-            Size = new Vector2(420f, 190f);
+            Size = new Vector2(460f, 250f);
             SizeCondition = ImGuiCond.FirstUseEver;
         }
 
@@ -41,6 +41,18 @@ namespace FocusOnYourBuffs
                 _config.Scale = 1.5f;
                 _config.Save();
             }
+
+            ImGui.Spacing();
+
+            bool ignoreVariant = _config.IgnoreVariantSkills;
+            if (ImGui.Checkbox("忽略多变技能状态（不放大，排到自身Buff后面）", ref ignoreVariant))
+            {
+                _config.IgnoreVariantSkills = ignoreVariant;
+                _config.Save();
+            }
+
+            ImGui.TextUnformatted("多变迷宫里「设置多变XX」只是技能携带标记，不是战斗增益；");
+            ImGui.TextUnformatted("勾选后它们不会被放大，也不会挤在自身Buff前面。");
 
             ImGui.Spacing();
             ImGui.TextUnformatted("作用对象：状态效果 - 强化状态（HUD 上的自身 Buff 栏）");

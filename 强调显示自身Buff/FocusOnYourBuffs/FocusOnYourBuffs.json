@@ -2,7 +2,7 @@
   "Author": "AkhMorn",
   "Name": "强调显示自身Buff",
   "InternalName": "FocusOnYourBuffs",
-  "AssemblyVersion": "1.0.0.1",
+  "AssemblyVersion": "1.0.0.2",
   "Description": "让「状态效果：强化状态」里自己给的Buff排在最前，并把图标放大50%。",
   "Punchline": "优先显示来自于自身的Buff并放大图标。",
   "ApplicableVersion": "any",
