@@ -72,10 +72,15 @@ namespace FocusOnYourBuffs
         // 状态分类缓存（StatusId -> 分类/奖励/优先级/是否隐藏/是否多变技能标记）
         private readonly Dictionary<uint, StatusKind> _statusKindCache = new();
 
+        // 「按剩余时间升序」模式下，自身Buff的显示顺序（按 StatusId 持久化，只在出现新 Buff 时重排）
+        private readonly List<uint> _selfOrder = new();
+
         private bool _baseCaptured;
         private nint _cachedAddon;
         private int _lastFilterMode = -1;
         private bool _lastFilterMatched = true;
+        private bool _sortPending;
+        private DateTime _sortPendingUntil = DateTime.MinValue;
         private DateTime _lastErrorLogTime = DateTime.MinValue;
         private DateTime _lastFilterWarnTime = DateTime.MinValue;
         private DateTime _lastDiagnosticLogTime = DateTime.MinValue;
@@ -198,6 +203,8 @@ namespace FocusOnYourBuffs
             _baseCaptured = false;
             _cachedAddon = 0;
             _lastFilterMode = -1;
+            _selfOrder.Clear();
+            _sortPending = false;
             Array.Clear(_writtenValid, 0, _writtenValid.Length);
             _scaledNodes.Clear();
         }
@@ -280,6 +287,8 @@ namespace FocusOnYourBuffs
             Span<byte> categories = stackalloc byte[MaxStatuses];
             Span<byte> rewards = stackalloc byte[MaxStatuses];
             Span<byte> priorities = stackalloc byte[MaxStatuses];
+            Span<uint> statusIds = stackalloc uint[MaxStatuses];
+            Span<float> remainings = stackalloc float[MaxStatuses];
 
             int total = 0;
             for (int i = 0; i < statusList.Length && total < MaxStatuses; i++)
@@ -304,6 +313,8 @@ namespace FocusOnYourBuffs
                 categories[total] = kind.Category;
                 rewards[total] = kind.Rewards;
                 priorities[total] = kind.Priority;
+                statusIds[total] = status.StatusId;
+                remainings[total] = status.RemainingTime;
                 total++;
             }
 
@@ -391,25 +402,62 @@ namespace FocusOnYourBuffs
                 }
             }
 
-            // 置换：自身赋予的排在前面，各自保持原有相对顺序
+            // 置换：自身赋予的排在前面，其余保持原生顺序排在后面。
             // perm[position] = 应该出现在该位置的「当前显示槽」
             Span<int> perm = stackalloc int[MaxIconSlots];
+            Span<bool> placed = stackalloc bool[MaxIconSlots];
+            int permCount = 0;
+
+            if (_config.SortByRemainingTime)
             {
-                int w = 0;
+                // 按剩余时间升序维护自身Buff顺序：只在出现新的自身Buff时重排一次
+                UpdateSelfOrder(statusIds, remainings, priorities, displayed, isSelf, count);
+
+                for (int o = 0; o < _selfOrder.Count && permCount < count; o++)
+                {
+                    uint id = _selfOrder[o];
+                    for (int slot = 0; slot < count; slot++)
+                    {
+                        if (!placed[slot] && isSelf[slot] && statusIds[displayed[slot]] == id)
+                        {
+                            perm[permCount++] = slot;
+                            placed[slot] = true;
+                            break;
+                        }
+                    }
+                }
+
+                // 防御：没进顺序表的自身Buff补在后面，避免漏槽
+                for (int slot = 0; slot < count; slot++)
+                {
+                    if (!placed[slot] && isSelf[slot])
+                    {
+                        perm[permCount++] = slot;
+                        placed[slot] = true;
+                    }
+                }
+            }
+            else
+            {
+                _selfOrder.Clear();
+                _sortPending = false;
+
                 for (int slot = 0; slot < count; slot++)
                 {
                     if (isSelf[slot])
                     {
-                        perm[w++] = slot;
+                        perm[permCount++] = slot;
+                        placed[slot] = true;
                     }
                 }
+            }
 
-                for (int slot = 0; slot < count; slot++)
+            for (int slot = 0; slot < count; slot++)
+            {
+                if (!placed[slot])
                 {
-                    if (!isSelf[slot])
-                    {
-                        perm[w++] = slot;
-                    }
+                    perm[permCount++] = slot;
+                    placed[slot] = true;
                 }
             }
 
@@ -417,7 +465,7 @@ namespace FocusOnYourBuffs
 
             int currentRow = -1;
             float offsetX = 0f;
-            for (int position = 0; position < count; position++)
+            for (int position = 0; position < permCount; position++)
             {
                 int srcSlot = perm[position];
                 var node = nodeList[FirstIconNodeIndex - srcSlot];
@@ -477,7 +525,7 @@ namespace FocusOnYourBuffs
 
             // 超出当前显示数量的槽位如果被我们放大过，恢复缩放，
             // 避免 Buff 消失后节点残留放大效果、下次被游戏复用时显示异常。
-            for (int slot = count; slot < MaxIconSlots; slot++)
+            for (int slot = permCount; slot < MaxIconSlots; slot++)
             {
                 var node = nodeList[FirstIconNodeIndex - slot];
                 if (node == null || !_scaledNodes.Remove((nint)node))
@@ -508,6 +556,159 @@ namespace FocusOnYourBuffs
                 }
 
                 displayed[j + 1] = key;
+            }
+        }
+
+        /// <summary>
+        /// 维护「按剩余时间升序」模式下自身Buff的显示顺序。
+        /// 只在出现新的自身Buff时重排一次：所有状态的剩余时间同速递减，相对次序不会自己变化，
+        /// 所以重排一次就长期有效；状态消失只需从顺序表里剔除。
+        /// 0 秒状态先按「无倒计时」排最后，并在 0.5 秒后再确认一次（刚施加的 buff 计时器可能还没初始化）。
+        /// </summary>
+        private void UpdateSelfOrder(Span<uint> statusIds, Span<float> remainings, Span<byte> priorities, Span<int> displayed, Span<bool> isSelf, int count)
+        {
+            bool needSort = _selfOrder.Count == 0;
+
+            if (!needSort)
+            {
+                for (int slot = 0; slot < count; slot++)
+                {
+                    if (isSelf[slot] && !_selfOrder.Contains(statusIds[displayed[slot]]))
+                    {
+                        needSort = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!needSort && _sortPending && DateTime.Now >= _sortPendingUntil)
+            {
+                needSort = true;
+            }
+
+            if (!needSort)
+            {
+                PruneSelfOrder(statusIds, displayed, isSelf, count);
+                return;
+            }
+
+            Span<int> order = stackalloc int[MaxIconSlots];
+            int n = 0;
+            for (int slot = 0; slot < count; slot++)
+            {
+                if (isSelf[slot])
+                {
+                    order[n++] = slot;
+                }
+            }
+
+            for (int i = 1; i < n; i++)
+            {
+                int key = order[i];
+                int j = i - 1;
+                while (j >= 0 && CompareByRemainingTime(key, order[j], statusIds, remainings, priorities, displayed) < 0)
+                {
+                    order[j + 1] = order[j];
+                    j--;
+                }
+
+                order[j + 1] = key;
+            }
+
+            // 新增当帧计时器可能还没初始化，此时 0 秒会被当成「无倒计时」排到最后；
+            // 若本次新增里出现了 0 秒状态，0.5 秒后再确认一次（只确认一次，不会反复重排）。
+            bool newZero = false;
+            for (int slot = 0; slot < count; slot++)
+            {
+                if (!isSelf[slot])
+                {
+                    continue;
+                }
+
+                int index = displayed[slot];
+                bool isNew = _selfOrder.Count == 0 || !_selfOrder.Contains(statusIds[index]);
+                if (isNew && remainings[index] <= 0f)
+                {
+                    newZero = true;
+                }
+            }
+
+            _selfOrder.Clear();
+            for (int i = 0; i < n; i++)
+            {
+                _selfOrder.Add(statusIds[displayed[order[i]]]);
+            }
+
+            _sortPending = newZero;
+            _sortPendingUntil = newZero ? DateTime.Now.AddMilliseconds(500) : DateTime.MinValue;
+        }
+
+        /// <summary>
+        /// 按剩余时间升序比较两个显示槽：无倒计时（0 秒）视为无限长排最后；
+        /// 时间相同按 PartyListPriority 降序，再按状态列表顺序，保证结果稳定。
+        /// </summary>
+        private static int CompareByRemainingTime(
+            int slotA,
+            int slotB,
+            Span<uint> statusIds,
+            Span<float> remainings,
+            Span<byte> priorities,
+            Span<int> displayed)
+        {
+            int a = displayed[slotA];
+            int b = displayed[slotB];
+
+            float timeA = remainings[a];
+            float timeB = remainings[b];
+            bool permanentA = timeA <= 0f;
+            bool permanentB = timeB <= 0f;
+
+            if (permanentA != permanentB)
+            {
+                return permanentA ? 1 : -1;
+            }
+
+            if (!permanentA)
+            {
+                int timeCompare = timeA.CompareTo(timeB);
+                if (timeCompare != 0)
+                {
+                    return timeCompare;
+                }
+            }
+
+            int priorityCompare = priorities[b].CompareTo(priorities[a]);
+            if (priorityCompare != 0)
+            {
+                return priorityCompare;
+            }
+
+            return a.CompareTo(b);
+        }
+
+        /// <summary>
+        /// 把已经消失的自身Buff从顺序表里剔除（其余相对顺序不变）。
+        /// </summary>
+        private void PruneSelfOrder(Span<uint> statusIds, Span<int> displayed, Span<bool> isSelf, int count)
+        {
+            for (int i = _selfOrder.Count - 1; i >= 0; i--)
+            {
+                uint id = _selfOrder[i];
+                bool found = false;
+
+                for (int slot = 0; slot < count; slot++)
+                {
+                    if (isSelf[slot] && statusIds[displayed[slot]] == id)
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+
+                if (!found)
+                {
+                    _selfOrder.RemoveAt(i);
+                }
             }
         }
 
@@ -845,7 +1046,7 @@ namespace FocusOnYourBuffs
             {
                 sb.AppendLine($"玩家 EntityId={player.EntityId:X8}，StatusList.Length={player.StatusList.Length}（含空槽）");
 
-                var entries = new List<(uint StatusId, string Name, byte Category, byte Rewards, byte Priority, bool IsSelf, bool Hidden, bool Variant)>();
+                var entries = new List<(uint StatusId, string Name, byte Category, byte Rewards, byte Priority, bool IsSelf, bool Hidden, bool Variant, float Remaining)>();
 
                 for (int i = 0; i < player.StatusList.Length; i++)
                 {
@@ -871,7 +1072,7 @@ namespace FocusOnYourBuffs
                     }
 
                     bool isSelf = status.SourceId == player.EntityId;
-                    entries.Add((status.StatusId, name, kind.Category, kind.Rewards, kind.Priority, isSelf, kind.Hidden, kind.Variant));
+                    entries.Add((status.StatusId, name, kind.Category, kind.Rewards, kind.Priority, isSelf, kind.Hidden, kind.Variant, status.RemainingTime));
 
                     sb.AppendLine(
                         $"状态[{i:D2}]: StatusId={status.StatusId} {name} cat={kind.Category} rewards={kind.Rewards} prio={kind.Priority} " +
@@ -908,6 +1109,28 @@ namespace FocusOnYourBuffs
                     sb.AppendLine(
                         $"  {i:D2}: {item.Name} (StatusId={item.StatusId} prio={item.Priority} 自身={(item.IsSelf ? "是" : "否")}" +
                         $"{(ignore ? " 插件忽略=是" : string.Empty)})");
+                }
+
+                sb.AppendLine($"排序模式={(_config.SortByRemainingTime ? "剩余时间升序" : "原生优先级")}");
+
+                if (_config.SortByRemainingTime)
+                {
+                    sb.AppendLine("插件保持的自身Buff顺序（左→右）：");
+                    if (_selfOrder.Count == 0)
+                    {
+                        sb.AppendLine("  （尚未建立，等下一帧）");
+                    }
+                    else
+                    {
+                        for (int i = 0; i < _selfOrder.Count; i++)
+                        {
+                            uint id = _selfOrder[i];
+                            var entry = entries.Find(e => e.StatusId == id);
+                            sb.AppendLine(
+                                $"  {i:D2}: {entry.Name} (StatusId={id} 剩余={entry.Remaining:F1}" +
+                                $"{(entry.Remaining <= 0f ? " 无倒计时" : string.Empty)})");
+                        }
+                    }
                 }
             }
 

@@ -21,6 +21,12 @@ namespace FocusOnYourBuffs
         /// </summary>
         public bool IgnoreVariantSkills { get; set; } = true;
 
+        /// <summary>
+        /// 自身Buff的排序方式：true = 按剩余时间升序（快到期在前），false = 保持游戏原生优先级顺序。
+        /// 只在出现新的自身Buff时重排一次，不会每秒重排。
+        /// </summary>
+        public bool SortByRemainingTime { get; set; } = false;
+
         private IDalamudPluginInterface? _pluginInterface;
 
         public void Initialize(IDalamudPluginInterface pluginInterface) => _pluginInterface = pluginInterface;

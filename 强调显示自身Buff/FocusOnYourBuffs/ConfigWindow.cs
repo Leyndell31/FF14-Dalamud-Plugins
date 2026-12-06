@@ -14,7 +14,7 @@ namespace FocusOnYourBuffs
         {
             _config = config;
 
-            Size = new Vector2(460f, 250f);
+            Size = new Vector2(480f, 330f);
             SizeCondition = ImGuiCond.FirstUseEver;
         }
 
@@ -53,6 +53,19 @@ namespace FocusOnYourBuffs
 
             ImGui.TextUnformatted("多变迷宫里「设置多变XX」只是技能携带标记，不是战斗增益；");
             ImGui.TextUnformatted("勾选后它们不会被放大，也不会挤在自身Buff前面。");
+
+            ImGui.Spacing();
+
+            bool sortByTime = _config.SortByRemainingTime;
+            if (ImGui.Checkbox("自身Buff按剩余时间升序（快到期在前）", ref sortByTime))
+            {
+                _config.SortByRemainingTime = sortByTime;
+                _config.Save();
+            }
+
+            ImGui.TextUnformatted("不勾选：保持游戏原生顺序（按状态表的显示优先度）。");
+            ImGui.TextUnformatted("勾选后：只在出现新的自身Buff时重排一次，无倒计时的（如守护）排最后；");
+            ImGui.TextUnformatted("倒计时递减不会触发重排，其余非自身Buff始终排在后面、顺序不变。");
 
             ImGui.Spacing();
             ImGui.TextUnformatted("作用对象：状态效果 - 强化状态（HUD 上的自身 Buff 栏）");
