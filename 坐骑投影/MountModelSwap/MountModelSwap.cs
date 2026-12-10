@@ -52,6 +52,9 @@ public sealed unsafe class MountModelSwap : IDalamudPlugin
     private int _actionLogCount;
     private byte[]? _realWhistleLower;
     private readonly List<byte[]> _realByeMatchers = [];
+    private readonly List<byte[]> _switchMatchers = [];
+    private bool _switchMode;
+    private bool _switchSoundPlayed;
     private IntPtr _targetWhistlePtr;
     private IntPtr _targetByePtr;
     private int _replacedCount;
@@ -267,8 +270,14 @@ public sealed unsafe class MountModelSwap : IDalamudPlugin
         var beforeChara = mountObject->ModelContainer.ModelCharaId;
         var beforeSkeleton = mountObject->ModelContainer.ModelSkeletonId;
 
+        // 从投影 A 切到 B 时，游戏拆掉旧坐骑 A 会播放 A 的下马音；把这声换成 B 的召唤音。
+        var previousDisplay = currentId == _appliedMountId && _appliedMountId > 0 ? currentId : 0;
+
         // 先建立音效映射，重建过程中游戏触发的真实坐骑音效才会被识别并静音。
         RefreshSoundPaths(realId, mountId);
+        _switchMatchers.Clear();
+        _switchSoundPlayed = false;
+        _switchMode = previousDisplay > 0 && previousDisplay != mountId && PrepareSwitchSound(previousDisplay);
 
         _rebuildAsSummon = true;
         try
@@ -460,6 +469,9 @@ public sealed unsafe class MountModelSwap : IDalamudPlugin
         _actionHook = null;
         _realWhistleLower = null;
         _realByeMatchers.Clear();
+        _switchMatchers.Clear();
+        _switchMode = false;
+        _switchSoundPlayed = false;
         FreeTargetBuffers();
     }
 
@@ -560,6 +572,24 @@ public sealed unsafe class MountModelSwap : IDalamudPlugin
                   $"真实下马候选 {_realByeMatchers.Count} 个。");
     }
 
+    /// <summary> 切换投影时，把旧坐骑 A 的召唤/下马音路径放进临时匹配表，命中后换成新坐骑的召唤音。 </summary>
+    private bool PrepareSwitchSound(int previousId)
+    {
+        var name = GetWhistleName(previousId);
+        if (name is null)
+        {
+            _log.Debug($"[MountModelSwap] 旧投影 {previousId} 没有音效名，切换音保持原样。");
+            return false;
+        }
+
+        _switchMatchers.Add(LowerBytes(BuildCallFile(name)));
+        foreach (var candidate in ByeCandidates(name))
+            _switchMatchers.Add(LowerBytes(candidate));
+
+        _log.Debug($"[MountModelSwap] 切换音候选：{previousId} 共 {_switchMatchers.Count} 条路径。");
+        return true;
+    }
+
     private string? FindExistingFile(string whistleName)
     {
         foreach (var candidate in ByeCandidates(whistleName))
@@ -632,11 +662,42 @@ public sealed unsafe class MountModelSwap : IDalamudPlugin
         {
             if (path != 0)
             {
+                // 切换投影：拆旧坐骑时播放的是旧坐骑的下马音，这里换成新坐骑的召唤音，且一次切换只响一次。
+                if (_rebuildAsSummon && _switchMode && _targetWhistlePtr != IntPtr.Zero && MatchesAny(path, _switchMatchers))
+                {
+                    if (_switchSoundPlayed)
+                    {
+                        return _soundHook is null
+                            ? 0
+                            : _soundHook.Original(manager, path, 0f, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16,
+                                a17);
+                    }
+
+                    _switchSoundPlayed = true;
+                    _log.Info($"[MountModelSwap] 切换音替换：{Marshal.PtrToStringUTF8(path)} -> 新坐骑召唤音");
+                    return _soundHook is null
+                        ? 0
+                        : _soundHook.Original(manager, _targetWhistlePtr, volume, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14,
+                            a15, a16, a17);
+                }
+
                 var replacement = ResolveReplacement(path);
                 if (replacement != 0)
                 {
                     if (_rebuildAsSummon && _targetWhistlePtr != IntPtr.Zero)
                     {
+                        // 同一次切换里已经响过新坐骑的召唤音，后面的旧坐骑音静音，避免叠音。
+                        if (_switchMode && _switchSoundPlayed)
+                        {
+                            return _soundHook is null
+                                ? 0
+                                : _soundHook.Original(manager, path, 0f, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15,
+                                    a16, a17);
+                        }
+
+                        if (_switchMode)
+                            _switchSoundPlayed = true;
+
                         _log.Debug($"[MountModelSwap] 投影音效：{Marshal.PtrToStringUTF8(path)} -> {Marshal.PtrToStringUTF8(_targetWhistlePtr)}");
                         return _soundHook is null
                             ? 0
@@ -686,6 +747,17 @@ public sealed unsafe class MountModelSwap : IDalamudPlugin
         }
 
         return 0;
+    }
+
+    private static bool MatchesAny(nint path, List<byte[]> matchers)
+    {
+        foreach (var matcher in matchers)
+        {
+            if (PathEqualsIgnoreCase(path, matcher))
+                return true;
+        }
+
+        return false;
     }
 
     private static bool PathEqualsIgnoreCase(nint path, byte[] expectedLower)
