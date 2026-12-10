@@ -107,7 +107,7 @@
     "Author": "AkhMorn",
     "Name": "坐骑投影",
     "InternalName": "MountModelSwap",
-    "AssemblyVersion": "1.0.0.1",
+    "AssemblyVersion": "1.0.0.2",
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "Description": "把任意坐骑的模型、上下坐骑音效、骑乘姿势和 BGM 投影到你当前坐骑上。投影期间会在本地把坐骑 MountId 指向目标坐骑（仅客户端，不上报服务器），请自行权衡风险。",

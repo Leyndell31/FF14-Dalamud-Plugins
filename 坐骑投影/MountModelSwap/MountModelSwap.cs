@@ -34,6 +34,7 @@ public sealed unsafe class MountModelSwap : IDalamudPlugin
     private readonly IDataManager _data;
     private readonly IDalamudPluginInterface _pluginInterface;
     private readonly PluginConfiguration _config;
+    private readonly MountCatalog _mounts;
 
     private int _targetMountId;
     private int _appliedMountId;
@@ -79,6 +80,7 @@ public sealed unsafe class MountModelSwap : IDalamudPlugin
         _interop = interop;
         _data = data;
         _pluginInterface = pluginInterface;
+        _mounts = new MountCatalog(data, log);
 
         _config = _pluginInterface.GetPluginConfig() as PluginConfiguration ?? new PluginConfiguration();
 
@@ -258,7 +260,7 @@ public sealed unsafe class MountModelSwap : IDalamudPlugin
         if (_appliedMountId == mountId && currentId == mountId)
         {
             if (announce)
-                Chat($"已投影 {MountLabel(mountId)}。");
+                Chat($"已投影 {_mounts.Label(mountId)}。");
             return true;
         }
 
@@ -296,7 +298,7 @@ public sealed unsafe class MountModelSwap : IDalamudPlugin
             $"[MountModelSwap] 投影 {mountId}：真实坐骑 {realId}；模型 {beforeChara}/{beforeSkeleton} -> {afterChara}/{afterSkeleton}；" +
             $"本地 MountId 保持为 {container->MountId}。");
         if (announce)
-            Chat($"已投影 {MountLabel(mountId)}。");
+            Chat($"已投影 {_mounts.Label(mountId)}。");
         return true;
     }
 
@@ -387,7 +389,7 @@ public sealed unsafe class MountModelSwap : IDalamudPlugin
 
         _uiOpen = open;
 
-        var current = FindMount(_targetMountId);
+        var current = _mounts.Find(_targetMountId);
         ImGui.Text(current is null ? "当前投影：无" : $"当前投影：{current.Value.Name}（{current.Value.Id}）");
 
         if (current is not null && ImGui.Button("解除投影", new Vector2(110, 0)))
@@ -407,7 +409,7 @@ public sealed unsafe class MountModelSwap : IDalamudPlugin
 
         ImGui.EndChild();
 
-        ImGui.Text($"共 {MountData.All.Length} 只坐骑；输入名字或 ID 过滤。");
+        ImGui.Text($"共 {_mounts.All.Count} 只坐骑；输入名字或 ID 过滤。");
         ImGui.End();
     }
 
@@ -415,24 +417,10 @@ public sealed unsafe class MountModelSwap : IDalamudPlugin
     {
         var search = _search.Trim();
         if (search.Length == 0)
-            return MountData.All;
+            return _mounts.All;
 
-        return MountData.All.Where(m =>
+        return _mounts.All.Where(m =>
             m.Name.Contains(search, StringComparison.OrdinalIgnoreCase) || m.Id.ToString().Contains(search));
-    }
-
-    private static string MountLabel(int mountId)
-        => FindMount(mountId) is { } info ? $"{info.Id}（{info.Name}）" : mountId.ToString();
-
-    private static MountInfo? FindMount(int mountId)
-    {
-        foreach (var mount in MountData.All)
-        {
-            if (mount.Id == mountId)
-                return mount;
-        }
-
-        return null;
     }
 
     /// <summary> 装上 PlaySound 钩子，用于替换上下坐骑音效。 </summary>
@@ -598,8 +586,8 @@ public sealed unsafe class MountModelSwap : IDalamudPlugin
         }
     }
 
-    private static string? GetWhistleName(int mountId)
-        => MountWhistles.Paths.TryGetValue(mountId, out var name) ? name : null;
+    private string? GetWhistleName(int mountId)
+        => _mounts.GetWhistle(mountId);
 
     /// <summary> 召唤音文件：名字直接加 .scd。 </summary>
     private static string BuildCallFile(string whistleName)

@@ -1,6 +1,6 @@
 namespace MountModelSwap;
 
-/// <summary> 坐骑 ID 到吹哨音效名的映射，从 Mount 表导出。 </summary>
+/// <summary> 坐骑 ID 到吹哨音效名的兜底映射（现在优先读游戏 Mount 表，这里只补表里查不到的旧数据）。 </summary>
 internal static class MountWhistles
 {
     public static readonly Dictionary<int, string> Paths = new()
