@@ -1,8 +1,8 @@
-# FF14 国服卫月插件库
+# FF14 国服卫月插件与模组库
 
-个人开发的 FF14 国服（卫月 Dalamud / XIVLauncherCN）插件，源码公开，欢迎读代码、提 issue。
+个人开发的 FF14 国服（卫月 Dalamud / XIVLauncherCN）插件与 Penumbra 外观模组，源码公开，欢迎读代码、提 issue。
 
-## 库链接
+## 卫月插件库链接
 
 在卫月「设置 → 插件仓库」里添加：
 
@@ -10,7 +10,7 @@
 https://raw.githubusercontent.com/Leyndell31/FF14-Dalamud-Plugins/refs/heads/main/repo.json
 ```
 
-## 插件
+## 卫月插件
 
 | 插件 | 说明 | 源码 |
 |---|---|---|
@@ -24,7 +24,17 @@ https://raw.githubusercontent.com/Leyndell31/FF14-Dalamud-Plugins/refs/heads/mai
 | 查看指定玩家装等 | 检视界面显示对方平均品级（✿0000） | [查看指定玩家装等](查看指定玩家装等/InspectItemLevel) |
 | 坐骑投影 | 把任意坐骑的模型、音效、姿势和 BGM 投影到你的坐骑上 | [坐骑投影](坐骑投影/MountModelSwap) |
 
+## Penumbra 模组
+
+下面的是 **Penumbra 模组**，不是卫月插件：它们不在 `repo.json` 中，**不能**通过卫月插件库安装，也不会出现在 `/xlplugins` 里。请先安装并启用 Penumbra，再下载 `.pmp` 包在 Penumbra 的「模组列表」中导入并启用。
+
+| 模组 | 说明 | 下载 | 源码 |
+|---|---|---|---|
+| 巡航驱逐者去烟保焰 | 只去掉飞行时的遮挡浓烟，保留尾焰和喷口发光 | [PMP](https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/CruiseChaserNoSmoke/CruiseChaserNoSmoke.pmp) | [巡航驱逐者去烟保焰](巡航驱逐者去烟保焰/README.md) |
+
 ## 构建
+
+以下仅适用于卫月插件；Penumbra 模组不需要编译。
 
 需要 .NET 10 SDK、Visual Studio 2026（或 dotnet CLI），以及本机的国服卫月开发程序集
 `%APPDATA%\XIVLauncherCN\addon\Hooks\dev\`（装了 XIVLauncherCN 并开启开发模式就有）。
@@ -45,5 +55,7 @@ https://raw.githubusercontent.com/Leyndell31/FF14-Dalamud-Plugins/refs/heads/mai
 
 MIT，见 [LICENSE](LICENSE)。`PlayerNameDIY` 的部分实现改编自 FFXIV_BetterFakeName（MIT），
 第三方声明见 [THIRD-PARTY-NOTICES.txt](自定义玩家名称/PlayerNameDIY/THIRD-PARTY-NOTICES.txt)。
+
+Penumbra 模组中修改后的游戏资源来自《最终幻想14》，版权归 Square Enix 所有，仅用于本地视觉修改与学习交流。
 
 本仓库与 Square Enix 无关。使用第三方插件可能违反游戏条款，请自行判断风险。

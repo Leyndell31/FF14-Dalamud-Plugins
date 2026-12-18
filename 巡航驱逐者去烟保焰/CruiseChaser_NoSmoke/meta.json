@@ -1,0 +1,18 @@
+{
+	"FileVersion": 4,
+	"Identifier": "b78ebdf9-cbe2-48a9-bfca-8c48bc5f75ac",
+	"LastWrite": "2026-12-18T12:22:00.0000000Z",
+	"Name": "巡航驱逐者去烟保焰",
+	"Author": "AkhMorn",
+	"Description": "只隐藏巡航驱逐者飞行时的尾烟，保留尾焰和喷口发光。",
+	"Version": "1.0.0",
+	"ModTags": [
+		"坐骑",
+		"特效"
+	],
+	"DefaultData": {
+		"Files": {
+			"chara/monster/m0698/obj/body/b0001/vfx/eff/vm0001.avfx": "files\\vm0001.avfx"
+		}
+	}
+}
