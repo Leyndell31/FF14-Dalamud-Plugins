@@ -30,7 +30,7 @@ https://raw.githubusercontent.com/Leyndell31/FF14-Dalamud-Plugins/refs/heads/mai
 
 | 模组 | 说明 | 下载 | 源码 |
 |---|---|---|---|
-| 巡航驱逐者去烟保焰 | 只去掉飞行时的遮挡浓烟，保留尾焰和喷口发光 | [PMP](https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/CruiseChaserNoSmoke/CruiseChaserNoSmoke.pmp) | [巡航驱逐者去烟保焰](巡航驱逐者去烟保焰/README.md) |
+| 巡航驱逐者去除尾气 | 只去掉飞行时的遮挡浓烟，保留尾焰和喷口发光 | [PMP](https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/CruiseChaserNoSmoke/CruiseChaserNoSmoke.pmp) | [巡航驱逐者去除尾气](巡航驱逐者去除尾气/README.md) |
 
 ## 构建
 

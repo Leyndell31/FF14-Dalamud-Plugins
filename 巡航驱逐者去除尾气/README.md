@@ -1,4 +1,4 @@
-# 巡航驱逐者去烟保焰
+# 巡航驱逐者去除尾气
 
 《最终幻想14》国服坐骑「巡航驱逐者」的 **Penumbra 特效模组**。
 
@@ -32,7 +32,7 @@
 
 1. 下载 [CruiseChaserNoSmoke.pmp](https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/CruiseChaserNoSmoke/CruiseChaserNoSmoke.pmp)。
 2. 输入 `/penumbra` 打开 Penumbra，在「模组列表」中导入刚下载的 `.pmp`；通常也可以直接把 `.pmp` 拖进游戏窗口。
-3. 在模组列表里选中「**巡航驱逐者去烟保焰**」，勾选「启用」，让它出现在 Default（默认）合集。
+3. 在模组列表里选中「**巡航驱逐者去除尾气**」，勾选「启用」，让它出现在 Default（默认）合集。
 4. 如果角色已经骑着巡航驱逐者，请解除坐骑后重新召唤并起飞，等变形完成即可看到效果。切换地图或重新登录也会重新加载。
 
 不想用 Release 包时，也可以把本仓库里的 [`CruiseChaser_NoSmoke`](CruiseChaser_NoSmoke) 整个文件夹放进你在 Penumbra 设置的根目录，然后点「重新扫描模组」并启用。
@@ -47,6 +47,7 @@
 
 ## 版本
 
+- **1.0.1**：模组更名为「巡航驱逐者去除尾气」，功能不变。
 - **1.0.0**：首次发布。只关闭飞行尾烟粒子，保留尾焰及喷口发光。国服实机验证通过。
 
 ## 原理（简述）
