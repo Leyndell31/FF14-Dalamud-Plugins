@@ -1,0 +1,18 @@
+{
+	"FileVersion": 4,
+	"Identifier": "29b81a01-6d7e-4426-a04b-9b74a3bc1ea6",
+	"LastWrite": "2026-12-18T14:05:23.6936610Z",
+	"Name": "巡航驱逐者尾气优化",
+	"Author": "AkhMorn",
+	"Description": "保留巡航驱逐者尾气的亮暖色与动态，降低透明度并缩短可见时间，呈现更轻盈、类似加力燃烧室的短尾焰效果。",
+	"Version": "1.0.0",
+	"ModTags": [
+		"坐骑",
+		"特效"
+	],
+	"DefaultData": {
+		"Files": {
+			"chara/monster/m0698/obj/body/b0001/vfx/eff/vm0001.avfx": "files\\vm0001.avfx"
+		}
+	}
+}

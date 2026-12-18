@@ -31,6 +31,9 @@ https://raw.githubusercontent.com/Leyndell31/FF14-Dalamud-Plugins/refs/heads/mai
 | 模组 | 说明 | 下载 | 源码 |
 |---|---|---|---|
 | 巡航驱逐者去除尾气 | 只去掉飞行时的遮挡浓烟，保留尾焰和喷口发光 | [PMP](https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/CruiseChaserNoSmoke/CruiseChaserNoSmoke.pmp) | [巡航驱逐者去除尾气](巡航驱逐者去除尾气/README.md) |
+| 巡航驱逐者尾气优化 | 保留动态的轻量暖色尾气，更短更淡、平滑透明，接近加力燃烧室的短尾焰 | [PMP](https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/CruiseChaserExhaust/CruiseChaserExhaust.pmp) | [巡航驱逐者尾气优化](巡航驱逐者尾气优化/README.md) |
+
+> 两款巡航驱逐者尾气模组修改同一个特效文件，请只启用其中一个。
 
 ## 构建
 
