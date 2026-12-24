@@ -1,0 +1,25 @@
+{
+	"FileVersion": 4,
+	"Identifier": "08b5ab89-a881-45b4-a19a-5d6394c6a37b",
+	"LastWrite": "2026-12-24T11:48:17.4435140Z",
+	"Name": "三神召唤特效隐藏",
+	"Author": "AkhMorn",
+	"Description": "只隐藏火神、风神、土神召唤II的释放阶段光效（含火神/土神径向模糊）；三神登场pop、退场特效、本体模型、角色动作及宠物之后的技能全部原版。",
+	"Version": "1.0.0",
+	"ModTags": [
+		"召唤师",
+		"特效"
+	],
+	"DefaultData": {
+		"Files": {
+			"vfx/monster/m7107/eff/m7107_sp01c0k1.avfx": "files\\m7107_sp01c0k1.avfx",
+			"vfx/monster/m7107/eff/m7107_sp01t0k1.avfx": "files\\m7107_sp01t0k1.avfx",
+			"vfx/monster/m7107/eff/m7107_sp01t1k1.avfx": "files\\m7107_sp01t1k1.avfx",
+			"vfx/monster/m7108/eff/m7108_sp01c0k1.avfx": "files\\m7108_sp01c0k1.avfx",
+			"vfx/monster/m7108/eff/m7108_sp01t0k1.avfx": "files\\m7108_sp01t0k1.avfx",
+			"vfx/monster/m7109/eff/m7109_sp01c0k1.avfx": "files\\m7109_sp01c0k1.avfx",
+			"vfx/monster/m7109/eff/m7109_sp01t0k1.avfx": "files\\m7109_sp01t0k1.avfx",
+			"vfx/monster/m7109/eff/m7109_sp01t1k1.avfx": "files\\m7109_sp01t1k1.avfx"
+		}
+	}
+}

@@ -32,10 +32,10 @@ https://raw.githubusercontent.com/Leyndell31/FF14-Dalamud-Plugins/refs/heads/mai
 |---|---|---|---|
 | 巡航驱逐者去除尾气 | 只去掉飞行时的遮挡浓烟，保留尾焰和喷口发光 | [PMP](https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/CruiseChaserNoSmoke/CruiseChaserNoSmoke.pmp) | [巡航驱逐者去除尾气](巡航驱逐者去除尾气/README.md) |
 | 巡航驱逐者尾气优化 | 保留动态的轻量暖色尾气，更短更淡、平滑透明，接近加力燃烧室的短尾焰 | [PMP](https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/CruiseChaserExhaust/CruiseChaserExhaust.pmp) | [巡航驱逐者尾气优化](巡航驱逐者尾气优化/README.md) |
-| 召唤强光优化 | 削弱火神召唤II、土神召唤II的刺眼强光；火神保留原版暖色火焰与蓝心火边，土神仅隐藏造成瞬时亮度尖峰的 P5 | [PMP](https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/SummonGlowTune/SummonGlowTune.pmp) | [召唤强光优化](召唤强光优化/README.md) |
+| 三神召唤特效隐藏 | 隐藏火神、风神、土神召唤II的释放阶段光效与径向模糊，保留登场、退场、本体模型和宠物后续技能 | [PMP](https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/SummonVfxHide/SummonVfxHide.pmp) | [三神召唤特效隐藏](三神召唤特效隐藏/README.md) |
 
 > 两款巡航驱逐者尾气模组修改同一个特效文件，请只启用其中一个。
-> 召唤强光优化只修改火神／土神召唤特效，可与任意一款巡航驱逐者尾气模组同时启用。
+> 三神召唤特效隐藏只修改三神的召唤释放特效，可与任意一款巡航驱逐者尾气模组同时启用。
 
 ## 构建
 
