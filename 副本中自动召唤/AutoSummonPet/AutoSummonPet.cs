@@ -56,8 +56,10 @@ namespace AutoSummonPet
         {
             try
             {
-                // 只在副本内工作
-                if (!_dutyState.IsDutyStarted)
+                // 只在副本内工作：
+                // IsDutyStarted 在副本内重登后会保持 false，直到再次战斗才由卫月兜底置位；
+                // 因此再用游戏下发的副本约束条件识别“人在副本里但尚未开打”的状态。
+                if (!IsInDuty())
                 {
                     if (_inDuty)
                     {
@@ -147,6 +149,14 @@ namespace AutoSummonPet
             {
                 _pluginLog.Error($"[AutoSummonPet] 更新异常: {ex.Message}");
             }
+        }
+
+        private bool IsInDuty()
+        {
+            return _dutyState.IsDutyStarted
+                || _condition[ConditionFlag.BoundByDuty]
+                || _condition[ConditionFlag.BoundByDuty56]
+                || _condition[ConditionFlag.BoundByDuty95];
         }
 
         private bool HasPetByObjectTable(uint playerEntityId)

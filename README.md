@@ -15,7 +15,7 @@ https://raw.githubusercontent.com/Leyndell31/FF14-Dalamud-Plugins/refs/heads/mai
 | 插件 | 说明 | 源码 |
 |---|---|---|
 | 副本脱战自动冲刺 | 副本里脱离战斗后自动开启疾跑 | [副本脱战自动冲刺](副本脱战自动冲刺/AutoSprint) |
-| 副本中自动召唤 | 副本里非战斗状态自动召唤宝石兽/小仙女 | [副本中自动召唤](副本中自动召唤/AutoSummonPet) |
+| 副本中自动召唤 | 副本里非战斗状态自动召唤宝石兽/小仙女，重登后也会补召 | [副本中自动召唤](副本中自动召唤/AutoSummonPet) |
 | 读条滑步提示 | 咏唱结束前 0.5 秒画红绿滑步方框 | [读条滑步提示](读条滑步提示/CastSlideHUD) |
 | 自定义玩家名称 | 改铭牌、聊天框、目标信息栏里的名字/称号 | [自定义玩家名称](自定义玩家名称/PlayerNameDIY) |
 | 强调显示自身Buff | 自己给的 Buff 排最前并放大图标 | [强调显示自身Buff](强调显示自身Buff/FocusOnYourBuffs) |

@@ -1,6 +1,6 @@
 # 副本中自动召唤
 
-在副本里不处于战斗状态时自动召唤宝石兽 / 小仙女，死亡后复活也会自动补召唤。
+在副本里不处于战斗状态时自动召唤宝石兽 / 小仙女，死亡后复活、或在副本内下线再上线后也会自动补召唤。
 
 ## 安装
 
@@ -16,4 +16,4 @@
 .\build.ps1 -Plugin AutoSummonPet
 ```
 
-产物 `AutoSummonPet\bin\Debug\AutoSummonPet.dll` + `.json`，填进卫月「开发插件位置」即可调试。当前版本 1.0.1.1。
+产物 `AutoSummonPet\bin\Debug\AutoSummonPet.dll` + `.json`，填进卫月「开发插件位置」即可调试。当前版本 1.0.1.2。
