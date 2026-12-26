@@ -1,0 +1,41 @@
+第三方程序集许可声明
+====================
+
+本插件的源码（EosPetHelper.cs、EosPetHelper.csproj、清单、解决方案及内嵌模组）
+采用仓库根目录的 MIT License。以下第三方程序集为未修改的上游二进制副本，
+仅用于通过官方 API 与 Penumbra 交互及正常运行，其版权和许可归各自作者所有，
+不适用本项目的 MIT License。
+
+  Penumbra.Api.dll（Penumbra API 1.7.2.4）
+    Copyright Ottermandias / Penumbra contributors
+    MIT License
+    https://github.com/Ottermandias/Penumbra.Api
+
+  Luna.dll（Luna 1.7.2.4）
+    Copyright Ottermandias / Luna contributors
+    GNU Affero General Public License v3.0 (AGPL-3.0)
+    https://github.com/Ottermandias/Luna
+    对应源码：https://github.com/Ottermandias/Luna/tree/main
+
+  HexaGen.Runtime.dll（HexaGen.Runtime 1.1.0）
+    Copyright Juna Meinhold / HexaGen contributors
+    MIT License
+    https://github.com/HexaEngine/HexaGen
+
+  Microsoft.Extensions.DependencyInjection.Abstractions.dll
+  Microsoft.Extensions.Logging.Abstractions.dll
+    Copyright .NET Foundation and Contributors
+    MIT License
+    https://github.com/dotnet/runtime
+
+  Serilog.Sinks.File.dll（Serilog.Sinks.File 7.0.0）
+    Copyright Serilog Contributors
+    Apache License 2.0
+    https://github.com/serilog/serilog-sinks-file
+
+  TerraFX.Interop.Windows.dll（10.0.26100.5）
+    Copyright Tanner Gooding and Contributors
+    MIT License
+    https://github.com/terrafx/terrafx.interop.windows
+
+各依赖的完整许可文本见其上游仓库。发布包中的这些 DLL 不应被当作本项目的原创代码。

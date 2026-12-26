@@ -115,5 +115,18 @@
     "DownloadLinkInstall": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/MountModelSwap/MountModelSwap.zip",
     "DownloadLinkUpdate": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/MountModelSwap/MountModelSwap.zip",
     "Punchline": "把任意坐骑的外观、音效、姿势和 BGM 投影到你的坐骑上。"
+  },
+  {
+    "Author": "AkhMorn",
+    "Name": "绿宝石兽投影为朝日小仙女",
+    "InternalName": "EosPetHelper",
+    "AssemblyVersion": "2.0.0.2",
+    "ApplicableVersion": "any",
+    "DalamudApiLevel": 15,
+    "Description": "只把自己的绿宝石兽投影为学者的朝日小仙女：模型、动画、悬浮高度、铭牌和登场退场。内置并自动安装 Penumbra 模组，需要安装并启用 Penumbra。",
+    "RepoUrl": "https://github.com/Leyndell31/FF14-Dalamud-Plugins",
+    "DownloadLinkInstall": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/EosPetHelper/EosPetHelper.zip",
+    "DownloadLinkUpdate": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/EosPetHelper/EosPetHelper.zip",
+    "Punchline": "内置 Eos 模组：只把自己的绿宝石兽投影为学者的朝日小仙女；需要 Penumbra。"
   }
 ]

@@ -1,0 +1,15 @@
+{
+  "Author": "AkhMorn",
+  "Name": "绿宝石兽投影为朝日小仙女",
+  "Punchline": "内置 Eos 模组：只把自己的绿宝石兽投影为朝日小仙女，自动交给 Penumbra 并在缺少时提示。",
+  "Description": "启用后自动将内置模组安装到 Penumbra 并由插件按需控制。只对自己的绿宝石兽（ModelChara 409）生效，同时抬起铭牌并对齐原版 Eos 的登场/退场。需要安装并启用 Penumbra；未安装时会提示并保持空闲。",
+  "InternalName": "EosPetHelper",
+  "AssemblyVersion": "2.0.0.2",
+  "ApplicableVersion": "any",
+  "Tags": ["召唤师", "宠物", "本地"],
+  "DalamudApiLevel": 15,
+  "LoadPriority": 0,
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "CanUnloadAsync": false
+}

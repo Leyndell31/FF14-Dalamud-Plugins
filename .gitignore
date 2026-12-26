@@ -1,6 +1,7 @@
 bin/
 obj/
 .vs/
+DEVNOTES.md
 *.user
 *.suo
 packages.lock.json

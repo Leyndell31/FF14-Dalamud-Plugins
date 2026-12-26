@@ -1,0 +1,32 @@
+<Project Sdk="Dalamud.CN.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>2.0.0.2</Version>
+    <AssemblyName>EosPetHelper</AssemblyName>
+    <RootNamespace>EosPetHelper</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Penumbra.Api">
+      <HintPath>lib\Penumbra.Api.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Luna">
+      <HintPath>lib\Luna.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\CarbuncleToEos.pmp" LogicalName="EosPetHelper.CarbuncleToEos.pmp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="lib\HexaGen.Runtime.dll;lib\Microsoft.Extensions.DependencyInjection.Abstractions.dll;lib\Microsoft.Extensions.Logging.Abstractions.dll;lib\Serilog.Sinks.File.dll;lib\TerraFX.Interop.Windows.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>
