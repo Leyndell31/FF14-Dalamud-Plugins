@@ -56,7 +56,7 @@ public sealed class Plugin : IDalamudPlugin
 
         commandManager.AddHandler(CommandName, new CommandInfo(OnCommand)
         {
-            HelpMessage = "跨服小队列表优化：/plopt dump 诊断，/plopt debug 描边，/plopt offset <x> <y> 校准。",
+            HelpMessage = "跨服小队列表优化：/plopt dump 诊断，/plopt debug 描边，/plopt offset <x> <y> 校准，/plopt probe 原生命中探测。",
         });
 
         log.Info(
@@ -139,8 +139,20 @@ public sealed class Plugin : IDalamudPlugin
                 return;
             }
 
+            if (trimmed.Equals("probe", StringComparison.OrdinalIgnoreCase))
+            {
+                interaction.ProbeNativeHit(string.Empty);
+                return;
+            }
+
+            if (trimmed.StartsWith("probe", StringComparison.OrdinalIgnoreCase))
+            {
+                interaction.ProbeNativeHit(trimmed.Substring("probe".Length).Trim());
+                return;
+            }
+
             log.Info(
-                "[PartyListOptimization] 可用命令：/plopt dump | /plopt debug | /plopt offset <x> <y> | /plopt click <行> <按键>");
+                "[PartyListOptimization] 可用命令：/plopt dump | /plopt debug | /plopt offset <x> <y> | /plopt click <行> <按键> | /plopt probe");
         }
         catch (Exception exception)
         {

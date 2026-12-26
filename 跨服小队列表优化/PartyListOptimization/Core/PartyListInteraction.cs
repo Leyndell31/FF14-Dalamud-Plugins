@@ -50,6 +50,14 @@ public sealed unsafe class PartyListInteraction
     private long lastMenuLogTick;
     private bool prevLeftDown;
     private bool prevRightDown;
+    private bool ownedLeft;
+    private bool ownedRight;
+    private bool leftPressPending;
+    private bool rightPressPending;
+    private bool pointerCanCapture;
+    private bool pointerOccluded;
+    private string? nativeBlockerName;
+    private string? nativeHitDiag;
     private nint pendingTargetAddress;
     private int pendingTargetPhase;
     private int pendingTargetFrames;
@@ -88,25 +96,73 @@ public sealed unsafe class PartyListInteraction
     public Vector2 Offset { get; set; } = Vector2.Zero;
 
     /// <summary>
-    /// 在游戏处理输入之前调用：如果鼠标按键正落在跨服队员行上，就把它标记为"已被 UI 消费"，
-    /// 这样游戏就不会再把这次点击当成"点击世界"从而清掉我们刚选中的目标。
+    /// 在游戏处理输入之前调用：先看光标处是否被位于小队列表上方的原生 UI 接管，
+    /// 没有时才把落在跨服队员行上的按键标记为"已被 UI 消费"。
     /// </summary>
     public void Update()
     {
         try
         {
-            if (!CrossRealmParty.IsCrossWorldParty() || gameGui.GameUiHidden)
-            {
-                return;
-            }
+            pointerCanCapture = false;
+            pointerOccluded = false;
+            nativeBlockerName = null;
+            nativeHitDiag = null;
 
             var input = UIInputData.Instance();
             if (input == null)
             {
+                ownedLeft = false;
+                ownedRight = false;
+                leftPressPending = false;
+                rightPressPending = false;
+                prevLeftDown = false;
+                prevRightDown = false;
                 return;
             }
 
             var cursor = input->CursorInputs;
+            var held = cursor.MouseButtonHeldFlags;
+            var pressed = cursor.MouseButtonPressedFlags;
+            var leftDown = (held & MouseButtonFlags.LBUTTON) != 0;
+            var rightDown = (held & MouseButtonFlags.RBUTTON) != 0;
+            var leftPressed = (pressed & MouseButtonFlags.LBUTTON) != 0 || (leftDown && !prevLeftDown);
+            var rightPressed = (pressed & MouseButtonFlags.RBUTTON) != 0 || (rightDown && !prevRightDown);
+            prevLeftDown = leftDown;
+            prevRightDown = rightDown;
+
+            if (!leftDown)
+            {
+                ownedLeft = false;
+                leftPressPending = false;
+            }
+
+            if (!rightDown)
+            {
+                ownedRight = false;
+                rightPressPending = false;
+            }
+
+            // 从插件接管的区域开始的按住，整次点击都由插件负责；中途移到原生窗口上也不拆成两半。
+            var ownedFilter = MouseButtonFlags.None;
+            if (ownedLeft)
+            {
+                ownedFilter |= MouseButtonFlags.LBUTTON;
+            }
+
+            if (ownedRight)
+            {
+                ownedFilter |= MouseButtonFlags.RBUTTON;
+            }
+
+            if (ownedFilter != MouseButtonFlags.None)
+            {
+                input->FilterUICursorInputs(ownedFilter);
+            }
+
+            if (!CrossRealmParty.IsCrossWorldParty() || gameGui.GameUiHidden)
+            {
+                return;
+            }
 
             if (IsGameContextMenuOpen() || IsHudLayoutMode())
             {
@@ -120,14 +176,65 @@ public sealed unsafe class PartyListInteraction
             }
 
             var rowCount = BuildRows(addon);
-            if (IsCursorOverRow(cursor.PositionX, cursor.PositionY, rowCount) < 0)
+            if (rowCount == 0 || IsCursorOverRow(cursor.PositionX, cursor.PositionY, rowCount) < 0)
             {
                 return;
             }
 
-            // 只要光标停在这些行上，就持续把左右键标记成"已被 UI 消费"：
-            // 按下、按住、松开三个时刻都要盖住，否则游戏会把松开当成"点击世界"从而清掉刚选中的目标。
-            input->FilterUICursorInputs(MouseButtonFlags.LBUTTON | MouseButtonFlags.RBUTTON);
+            // 只读查询这个坐标真正命中的原生控件，不修改任何原生节点或事件。
+            var mousePosition = ImGui.GetIO().MousePos;
+            if (IsCoveredByNativeWindow(mousePosition, addon, out var blocker))
+            {
+                pointerOccluded = true;
+                if (Debug && blocker != null)
+                {
+                    nativeBlockerName = blocker->NameString;
+                }
+
+                return;
+            }
+
+            if (Debug)
+            {
+                nativeHitDiag = DescribeNativeHit(mousePosition, addon);
+            }
+
+            if (leftPressed)
+            {
+                ownedLeft = true;
+                leftPressPending = true;
+            }
+
+            if (rightPressed)
+            {
+                ownedRight = true;
+                rightPressPending = true;
+            }
+
+            // 鼠标在别处按住再拖过队友行时，那次按住不属于插件。
+            var hasForeignButtonHeld = (leftDown && !ownedLeft) || (rightDown && !ownedRight);
+            pointerCanCapture = !hasForeignButtonHeld;
+
+            var filter = MouseButtonFlags.None;
+            if (ownedLeft)
+            {
+                filter |= MouseButtonFlags.LBUTTON;
+            }
+
+            if (ownedRight)
+            {
+                filter |= MouseButtonFlags.RBUTTON;
+            }
+
+            if ((held & (MouseButtonFlags.LBUTTON | MouseButtonFlags.RBUTTON)) == MouseButtonFlags.None)
+            {
+                filter |= MouseButtonFlags.LBUTTON | MouseButtonFlags.RBUTTON;
+            }
+
+            if (filter != MouseButtonFlags.None)
+            {
+                input->FilterUICursorInputs(filter);
+            }
         }
         catch (Exception exception)
         {
@@ -208,7 +315,7 @@ public sealed unsafe class PartyListInteraction
 
             var blockedLeft = false;
             var blockedRight = false;
-            if (blockWidth > 0 && blockHeight > 0)
+            if (pointerCanCapture && blockWidth > 0 && blockHeight > 0)
             {
                 ImGui.SetNextWindowPos(new Vector2(minX, minY));
                 ImGui.SetNextWindowSize(new Vector2(blockWidth, blockHeight));
@@ -238,33 +345,41 @@ public sealed unsafe class PartyListInteraction
                 ImGui.PopStyleVar(2);
             }
 
-            // 同时用游戏自己的输入数据兜底（ImGui 没拿到按键时靠它）。
+            var leftPressRequested = leftPressPending;
+            var rightPressRequested = rightPressPending;
+            leftPressPending = false;
+            rightPressPending = false;
+
             var input = UIInputData.Instance();
             var cursorX = 0;
             var cursorY = 0;
-            var gameLeft = false;
-            var gameRight = false;
             if (input != null)
             {
                 var cursor = input->CursorInputs;
                 cursorX = cursor.PositionX;
                 cursorY = cursor.PositionY;
-                var pressed = cursor.MouseButtonPressedFlags;
-                var held = cursor.MouseButtonHeldFlags;
 
-                var leftDown = (held & MouseButtonFlags.LBUTTON) != 0;
-                var rightDown = (held & MouseButtonFlags.RBUTTON) != 0;
-                gameLeft = (pressed & MouseButtonFlags.LBUTTON) != 0 || (leftDown && !prevLeftDown);
-                gameRight = (pressed & MouseButtonFlags.RBUTTON) != 0 || (rightDown && !prevRightDown);
-                prevLeftDown = leftDown;
-                prevRightDown = rightDown;
-
-                if (blockedLeft || blockedRight)
+                var filteredButtons = MouseButtonFlags.None;
+                if (blockedLeft)
                 {
-                    input->FilterUICursorInputs(MouseButtonFlags.LBUTTON | MouseButtonFlags.RBUTTON);
+                    ownedLeft = true;
+                    filteredButtons |= MouseButtonFlags.LBUTTON;
+                }
+
+                if (blockedRight)
+                {
+                    ownedRight = true;
+                    filteredButtons |= MouseButtonFlags.RBUTTON;
+                }
+
+                if (filteredButtons != MouseButtonFlags.None)
+                {
+                    input->FilterUICursorInputs(filteredButtons);
                 }
             }
 
+            var gameLeft = leftPressRequested;
+            var gameRight = rightPressRequested;
             var leftClicked = blockedLeft || gameLeft;
             var rightClicked = blockedRight || gameRight;
 
@@ -276,8 +391,11 @@ public sealed unsafe class PartyListInteraction
                     lastStateLogTick = now;
                     log.Info(
                         $"[PartyListOptimization][调试] 游戏光标=({cursorX},{cursorY}) " +
-                        $"ImGui点击=({blockedLeft},{blockedRight}) 游戏点击=({gameLeft},{gameRight}) " +
-                        $"ImGui鼠标=({io.MousePos.X:F0},{io.MousePos.Y:F0}) 行数={rowCount} 偏移=({Offset.X:F0},{Offset.Y:F0})");
+                        $"ImGui点击=({blockedLeft},{blockedRight}) 游戏按下=({gameLeft},{gameRight}) " +
+                        $"ImGui鼠标=({io.MousePos.X:F0},{io.MousePos.Y:F0}) 行数={rowCount} " +
+                        $"原生遮挡={(pointerOccluded ? (nativeBlockerName ?? "未知") : "无")} " +
+                        $"命中诊断={(nativeHitDiag ?? "无")} " +
+                        $"偏移=({Offset.X:F0},{Offset.Y:F0})");
                 }
             }
 
@@ -406,6 +524,127 @@ public sealed unsafe class PartyListInteraction
         return addon != null && addon->IsVisible;
     }
 
+    /// <summary>
+    /// 只读查询当前坐标最上层、真正会接收鼠标的原生控件。
+    /// 直接调用基类命中函数，避免结果被其他标准 ImGui 窗口的碰撞抑制开关置空。
+    /// </summary>
+    private static AtkUnitBase* GetTopmostNativeCollision(Vector2 position)
+    {
+        var manager = RaptureAtkUnitManager.Instance();
+        if (manager == null)
+        {
+            return null;
+        }
+
+        var collision = default(AddonCollision);
+        var getAddonCollision = AtkUnitManager.StaticVirtualTablePointer->GetAddonCollision;
+        getAddonCollision((AtkUnitManager*)manager, &collision, (short)position.X, (short)position.Y);
+        return collision.UnitBase;
+    }
+
+    private static string DescribeNativeHit(Vector2 position, AddonPartyList* partyList)
+    {
+        var partyListBase = &partyList->AtkUnitBase;
+        var direct = GetTopmostNativeCollision(position);
+        var manager = RaptureAtkUnitManager.Instance();
+        var instance = default(AtkUnitBase*);
+        if (manager != null)
+        {
+            var collision = default(AddonCollision);
+            manager->AtkUnitManager.GetAddonCollision(&collision, (short)position.X, (short)position.Y);
+            instance = collision.UnitBase;
+        }
+
+        return $"列表[层{partyListBase->DepthLayer}/序{partyListBase->DrawOrderIndex}] " +
+               $"基类命中={DescribeNativeAddon(direct)} 实例命中={DescribeNativeAddon(instance)}";
+    }
+
+    private static string DescribeNativeAddon(AtkUnitBase* addon)
+    {
+        if (addon == null)
+        {
+            return "null";
+        }
+
+        var description =
+            $"{addon->NameString}[id={addon->Id},宿主={addon->ParentId},层{addon->DepthLayer}/序{addon->DrawOrderIndex},可见={addon->IsVisible}]";
+        var current = addon;
+        for (var depth = 0; depth < 4; depth++)
+        {
+            var parentId = current->ParentId;
+            if (parentId == 0 || parentId == current->Id)
+            {
+                break;
+            }
+
+            var parent = FindNativeAddonById(parentId);
+            if (parent == null || parent == current)
+            {
+                break;
+            }
+
+            description +=
+                $" -> {parent->NameString}[id={parent->Id},层{parent->DepthLayer}/序{parent->DrawOrderIndex},可见={parent->IsVisible}]";
+            current = parent;
+        }
+
+        return description;
+    }
+
+    private static AtkUnitBase* FindNativeAddonById(ushort id)
+    {
+        var manager = RaptureAtkUnitManager.Instance();
+        return manager == null ? null : manager->AtkUnitManager.GetAddonById(id);
+    }
+
+    /// <summary>
+    /// 光标处是否被位于 _PartyList 上方的原生控件接管。
+    /// 同时看子控件的宿主窗口，避免把由父窗口带出来的可点击子节点误判成在列表下方。
+    /// </summary>
+    private static bool IsCoveredByNativeWindow(Vector2 position, AddonPartyList* partyList, out AtkUnitBase* blocker)
+    {
+        blocker = null;
+        var partyListBase = &partyList->AtkUnitBase;
+        var candidate = GetTopmostNativeCollision(position);
+        for (var depth = 0; candidate != null && depth < 8; depth++)
+        {
+            if (candidate == partyListBase)
+            {
+                return false;
+            }
+
+            if (candidate->IsVisible && IsAbove(candidate, partyListBase))
+            {
+                blocker = candidate;
+                return true;
+            }
+
+            var parentId = candidate->ParentId;
+            if (parentId == 0 || parentId == candidate->Id)
+            {
+                return false;
+            }
+
+            var parent = FindNativeAddonById(parentId);
+            if (parent == null || parent == candidate)
+            {
+                return false;
+            }
+
+            candidate = parent;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// 原生窗口绘制顺序：先比层级（数值大的在上面）；同一层内绘制序号小的在上面。
+    /// 同层方向由实测背包窗口确认：它覆盖小队列表时是 InventoryGrid0E 序155、_PartyList 序182。
+    /// </summary>
+    private static bool IsAbove(AtkUnitBase* candidate, AtkUnitBase* partyList) =>
+        candidate->DepthLayer > partyList->DepthLayer ||
+        (candidate->DepthLayer == partyList->DepthLayer && candidate->DrawOrderIndex < partyList->DrawOrderIndex);
+
     private AddonPartyList* GetPartyListAddon()
     {
         var addon = gameGui.GetAddonByName<AddonPartyList>(AddonName, 1);
@@ -484,6 +723,60 @@ public sealed unsafe class PartyListInteraction
 
     /// <summary>手动触发一次动作，用于验证动作逻辑本身（与点击检测无关）。</summary>
     public void TriggerAction(int slot, byte buttonId) => PerformAction(slot, buttonId, "手动");
+
+    /// <summary>手动探测每一行中心点的原生命中结果，用于校准遮挡判定。</summary>
+    public void ProbeNativeHit(string arguments)
+    {
+        try
+        {
+            if (!CrossRealmParty.IsCrossWorldParty())
+            {
+                log.Info("[PartyListOptimization][探测] 当前不是跨服小队。");
+                return;
+            }
+
+            var addon = GetPartyListAddon();
+            if (addon == null)
+            {
+                log.Info("[PartyListOptimization][探测] _PartyList 不可用。");
+                return;
+            }
+
+            var rowCount = BuildRows(addon);
+            if (rowCount == 0)
+            {
+                log.Info("[PartyListOptimization][探测] 没有可交互的队友行。");
+                return;
+            }
+
+            var parts = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 2 && int.TryParse(parts[0], out var probeX) && int.TryParse(parts[1], out var probeY))
+            {
+                var point = new Vector2(probeX, probeY);
+                var covered = IsCoveredByNativeWindow(point, addon, out var blocker);
+                log.Info(
+                    $"[PartyListOptimization][探测] 指定点=({probeX},{probeY}) " +
+                    $"判定遮挡={(covered ? "是" : "否")} 判定窗口={(covered && blocker != null ? blocker->NameString : "无")} " +
+                    DescribeNativeHit(point, addon));
+                return;
+            }
+
+            for (var i = 0; i < rowCount; i++)
+            {
+                var rect = rowRects[i];
+                var center = new Vector2(rect.X + (rect.Z / 2f), rect.Y + (rect.W / 2f));
+                var covered = IsCoveredByNativeWindow(center, addon, out var blocker);
+                log.Info(
+                    $"[PartyListOptimization][探测] 行 slot={rowSlots[i]} 中心=({center.X:F0},{center.Y:F0}) " +
+                    $"判定遮挡={(covered ? "是" : "否")} 判定窗口={(covered && blocker != null ? blocker->NameString : "无")} " +
+                    DescribeNativeHit(center, addon));
+            }
+        }
+        catch (Exception exception)
+        {
+            log.Error(exception, "[PartyListOptimization] 原生命中探测失败。");
+        }
+    }
 
     private void PerformAction(int slot, byte buttonId, string source)
     {
