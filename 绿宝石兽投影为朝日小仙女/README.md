@@ -8,7 +8,7 @@
 
 - 只有**自己的、当前为绿宝石兽**（ModelChara 409）的宠物显示为 Eos；黄 / 红 / 普通宝石兽、路人宝石兽和学者原生 Eos 不受影响。
 - 外观与动作：Eos 模型、骨架、共用材质、随身 VFX、待机 / 移动骨骼动画。
-- 悬浮高度与原版 Eos 一致；自己的宠物铭牌及头顶选中标记也会同步抬高。
+- 悬浮高度与原版 Eos 一致：由统一的渲染根偏移控制，模型与独立登场光效一起抬高；自己的宠物铭牌及头顶选中标记也会同步抬高。
 - 登场特效与音效、退场动作 / 特效 / 声音完整；连续重新召唤时旧 Eos 的退场与新 Eos 的登场同时正确播放。
 
 ## 前置
@@ -24,7 +24,7 @@
 https://raw.githubusercontent.com/Leyndell31/FF14-Dalamud-Plugins/refs/heads/main/repo.json
 ```
 
-搜索并安装 **绿宝石兽投影为朝日小仙女**（内部名 `EosPetHelper`）。也可以从 [Release](https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/tag/EosPetHelper) 下载 `EosPetHelper.zip` 手动安装。当前版本 **2.0.0.2**。
+搜索并安装 **绿宝石兽投影为朝日小仙女**（内部名 `EosPetHelper`）。也可以从 [Release](https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/tag/EosPetHelper) 下载 `EosPetHelper.zip` 手动安装。当前版本 **2.0.0.8**。
 
 安装并启用后正常开游戏即可，不需要在 Penumbra 里手动导入或启用任何模组。召唤师在游戏内把下一次召唤的宝石兽外貌选为「绿宝石兽」，然后召唤。
 

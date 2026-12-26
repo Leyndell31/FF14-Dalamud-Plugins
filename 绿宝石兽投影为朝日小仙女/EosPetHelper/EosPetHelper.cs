@@ -20,6 +20,10 @@ public sealed unsafe class EosPetHelper : IDalamudPlugin
     // Native Eos reports NameplateOffsetTarget.Y = 2.0927 at Scale=1;
     // the Carbuncle actor with the Eos assets reports 0.8927 (exactly 1.2 lower).
     private const float NativeEosNameplateY = 2.0927f;
+    // Native Eos renders 1.2 yalms above the Carbuncle actor root. DrawOffset
+    // shifts the whole rendering root, so it raises the skinned model and the
+    // independent summon pop together; skeletal exit VFX follow the bones.
+    private const float EosRenderOffsetY = 1.2f;
     private const string AddonTag = "CarbuncleEosHelper_Files";
 
     private readonly IFramework _framework;
@@ -49,6 +53,8 @@ public sealed unsafe class EosPetHelper : IDalamudPlugin
         public CSVector3 SavedTarget;
         public CSVector3 SavedOffset;
         public float SavedMultiplier;
+        public bool SavedDrawOffset;
+        public CSVector3 SavedDrawOffsetValue;
     }
 
     private readonly Dictionary<uint, PetState> _active = new();
@@ -395,6 +401,7 @@ public sealed unsafe class EosPetHelper : IDalamudPlugin
 
         var state = new PetState { Target = target, CollectionId = id, FollowUpRedraw = true };
         _active.Add(target.EntityId, state);
+        ApplyDrawOffset(state, target, true);
         _redrawObject.Invoke(target.ObjectIndex, RedrawType.Redraw);
         _log.Info(string.Create(CultureInfo.InvariantCulture,
             $"[EosPetHelper] active: name={target.Name} entity={target.EntityId} objectIndex={target.ObjectIndex} ModelChara={target.ModelCharaId}/{target.ModelCharaId2} collection={id} paths={_files.Count}; redraw now + one follow-up frame."));
@@ -406,6 +413,7 @@ public sealed unsafe class EosPetHelper : IDalamudPlugin
         var obj = _objects.SearchByEntityId(target.EntityId);
         if (obj == null || obj.ObjectIndex != target.ObjectIndex || obj.Address == IntPtr.Zero) return;
         var bc = (BattleChara*)obj.Address;
+        ApplyDrawOffset(state, target, false, bc);
         if (!state.SavedNameplate)
         {
             state.SavedTarget = bc->NameplateOffsetTarget;
@@ -430,14 +438,44 @@ public sealed unsafe class EosPetHelper : IDalamudPlugin
         }
     }
 
+    private void ApplyDrawOffset(PetState state, PetTarget target, bool initial, BattleChara* knownBc = null)
+    {
+        var bc = knownBc;
+        if (bc == null)
+        {
+            var obj = _objects.SearchByEntityId(target.EntityId);
+            if (obj == null || obj.ObjectIndex != target.ObjectIndex || obj.Address == IntPtr.Zero) return;
+            bc = (BattleChara*)obj.Address;
+        }
+        if (!state.SavedDrawOffset)
+        {
+            state.SavedDrawOffsetValue = bc->DrawOffset;
+            state.SavedDrawOffset = true;
+        }
+        var d = state.SavedDrawOffsetValue;
+        d.Y += EosRenderOffsetY;
+        bc->DrawOffset = d;
+        if (initial)
+        {
+            _log.Info(string.Create(CultureInfo.InvariantCulture,
+                $"[EosPetHelper] Eos render-root offset applied for entity={target.EntityId}: DrawOffset.Y {state.SavedDrawOffsetValue.Y:F3} -> {d.Y:F3}."));
+        }
+    }
+
     private void RestoreNameplateIfPossible(PetState state)
     {
-        if (!state.SavedNameplate) return;
         try
         {
             var obj = _objects.SearchByEntityId(state.Target.EntityId);
             if (obj == null || obj.ObjectIndex != state.Target.ObjectIndex || obj.Address == IntPtr.Zero) return;
             var bc = (BattleChara*)obj.Address;
+            if (state.SavedDrawOffset)
+            {
+                bc->DrawOffset = state.SavedDrawOffsetValue;
+                _log.Info(string.Create(CultureInfo.InvariantCulture,
+                    $"[EosPetHelper] DrawOffset restored for entity={state.Target.EntityId}: Y={state.SavedDrawOffsetValue.Y:F3}."));
+            }
+            if (!state.SavedNameplate) return;
             bc->NameplateOffsetTarget = state.SavedTarget;
             bc->NameplateOffset = state.SavedOffset;
             bc->NameplateOffsetScaleMultiplier = state.SavedMultiplier;
@@ -475,8 +513,18 @@ public sealed unsafe class EosPetHelper : IDalamudPlugin
         foreach (var p in pets)
         {
             var c = _getCollectionForObject.Invoke(p.ObjectIndex);
+            var live = _objects.SearchByEntityId(p.EntityId);
+            var placement = "";
+            if (live != null && live.ObjectIndex == p.ObjectIndex && live.Address != IntPtr.Zero)
+            {
+                var go = (BattleChara*)live.Address;
+                var d = go->DrawOffset;
+                var cam = go->CameraOffset;
+                placement = string.Create(CultureInfo.InvariantCulture,
+                    $" Draw=({d.X:F4},{d.Y:F4},{d.Z:F4}) VfxScale={go->VfxScale:F3} Height={go->Height:F3} Cam=({cam.X:F4},{cam.Y:F4},{cam.Z:F4})");
+            }
             parts.Add(string.Create(CultureInfo.InvariantCulture,
-                $"{{{p.Name}#{p.EntityId} idx={p.ObjectIndex} mc={p.ModelCharaId}/{p.ModelCharaId2} green={p.IsGreen} ourCollection={_ourCollections.Contains(c.Item3.Item1)} guid={c.Item3.Item1}}}"));
+                $"{{{p.Name}#{p.EntityId} idx={p.ObjectIndex} mc={p.ModelCharaId}/{p.ModelCharaId2} green={p.IsGreen} ourCollection={_ourCollections.Contains(c.Item3.Item1)} guid={c.Item3.Item1}{placement}}}"));
         }
         var sig = string.Join(" ", parts);
         if (sig == _lastCoverage) return;
