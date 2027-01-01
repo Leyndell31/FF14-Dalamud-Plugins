@@ -383,7 +383,8 @@ namespace MachinistButtonOptimizer
         private uint ResolveBigHitter(ActionManager* actionManager)
         {
             bool excavatorLearned = IsActionLearned(actionManager, DecisionLogic.Excavator);
-            bool excavatorReady = excavatorLearned && HasPlayerStatus(ExcavatorReadyStatus);
+            float excavatorRemainingTime = excavatorLearned ? GetPlayerStatusRemainingTime(ExcavatorReadyStatus) : -1f;
+            bool excavatorReady = excavatorLearned && excavatorRemainingTime >= 0f;
             bool chainsawLearned = IsActionLearned(actionManager, DecisionLogic.Chainsaw);
             bool airAnchorLearned = IsActionLearned(actionManager, DecisionLogic.AirAnchor);
             bool drillLearned = IsActionLearned(actionManager, DecisionLogic.Drill);
@@ -395,9 +396,13 @@ namespace MachinistButtonOptimizer
                 airAnchorLearned,
                 drillLearned);
 
-            uint chosen = DecisionLogic.ChooseBestAction(
+            uint chosen = DecisionLogic.ChooseBigHitterAction(
                 DecisionLogic.HotShot,
                 candidates,
+                excavatorReady,
+                excavatorRemainingTime,
+                GetGcdTotal(actionManager),
+                GetRemainingGcd(actionManager),
                 id => GetCooldown(actionManager, id));
 
             return Adjusted(actionManager, chosen);
@@ -425,7 +430,8 @@ namespace MachinistButtonOptimizer
             {
                 var gcd = actionManager->GetRecastGroupDetail(GcdRecastGroup);
                 sb.AppendLine(
-                    $"GCD={(gcd is null ? "不可用" : $"{MathF.Max(0f, gcd->Total - gcd->Elapsed):F2}s")}，" +
+                    $"GCD剩余={(gcd is null ? "不可用" : $"{MathF.Max(0f, gcd->Total - gcd->Elapsed):F2}s")}，" +
+                    $"GCD总时长={GetGcdTotal(actionManager):F2}s，" +
                     $"动画锁定={actionManager->AnimationLock:F2}s");
                 sb.AppendLine(
                     $"连击 Action={actionManager->Combo.Action}，连击计时={actionManager->Combo.Timer:F2}s");
@@ -459,14 +465,24 @@ namespace MachinistButtonOptimizer
                 sb.AppendLine($"可插入能力技={CanWeave(actionManager)}");
 
                 bool excavatorLearned = IsActionLearned(actionManager, DecisionLogic.Excavator);
-                bool excavatorReady = excavatorLearned && HasPlayerStatus(ExcavatorReadyStatus);
+                float excavatorRemainingTime = excavatorLearned ? GetPlayerStatusRemainingTime(ExcavatorReadyStatus) : -1f;
+                bool excavatorReady = excavatorLearned && excavatorRemainingTime >= 0f;
                 uint[] candidates = DecisionLogic.GetBigHitterCandidates(
                     excavatorLearned,
                     excavatorReady,
                     IsActionLearned(actionManager, DecisionLogic.Chainsaw),
                     IsActionLearned(actionManager, DecisionLogic.AirAnchor),
                     IsActionLearned(actionManager, DecisionLogic.Drill));
-                sb.AppendLine($"大威力候选=[{string.Join(",", candidates)}]，掘地飞轮就绪={excavatorReady}");
+                uint bigHitterChoice = DecisionLogic.ChooseBigHitterAction(
+                    DecisionLogic.HotShot,
+                    candidates,
+                    excavatorReady,
+                    excavatorRemainingTime,
+                    GetGcdTotal(actionManager),
+                    GetRemainingGcd(actionManager),
+                    id => GetCooldown(actionManager, id));
+                sb.AppendLine(
+                    $"大威力候选=[{string.Join(",", candidates)}]，当前选择={bigHitterChoice}，掘地飞轮就绪={excavatorReady}，剩余={excavatorRemainingTime:F2}s");
             }
 
             _pluginLog.Info(sb.ToString());
@@ -761,25 +777,29 @@ namespace MachinistButtonOptimizer
             return gaugeManager is not null && gaugeManager->Machinist.OverheatTimeRemaining > 0;
         }
 
-        private bool HasPlayerStatus(uint statusId)
+        private float GetPlayerStatusRemainingTime(uint statusId)
         {
             var player = _objects.LocalPlayer;
             if (player is null)
             {
-                return false;
+                return -1f;
             }
 
+            float remainingTime = -1f;
             var statusList = player.StatusList;
             for (int i = 0; i < statusList.Length; i++)
             {
                 var status = statusList[i];
                 if (status is not null && status.StatusId == statusId)
                 {
-                    return true;
+                    if (remainingTime < 0f || status.RemainingTime > remainingTime)
+                    {
+                        remainingTime = status.RemainingTime;
+                    }
                 }
             }
 
-            return false;
+            return remainingTime;
         }
 
         private uint Adjusted(ActionManager* actionManager, uint actionId) =>
@@ -842,6 +862,12 @@ namespace MachinistButtonOptimizer
         {
             var gcd = actionManager->GetRecastGroupDetail(GcdRecastGroup);
             return gcd is null ? 0f : MathF.Max(0f, gcd->Total - gcd->Elapsed);
+        }
+
+        private static float GetGcdTotal(ActionManager* actionManager)
+        {
+            var gcd = actionManager->GetRecastGroupDetail(GcdRecastGroup);
+            return gcd is null ? 0f : MathF.Max(0f, gcd->Total);
         }
 
         private void ClearTracking()

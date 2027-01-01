@@ -133,7 +133,7 @@
     "Author": "AkhMorn",
     "Name": "机工技能按键优化",
     "InternalName": "MachinistButtonOptimizer",
-    "AssemblyVersion": "1.0.0.0",
+    "AssemblyVersion": "2.0.0.0",
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "Description": "独立的机工士 PvE 按键替换：狙击弹连击链、过热期热冲击与能力技切换、可拖到技能栏的专用热弹大威力入口。不会自动连按；用 /mchbtn 设置。",

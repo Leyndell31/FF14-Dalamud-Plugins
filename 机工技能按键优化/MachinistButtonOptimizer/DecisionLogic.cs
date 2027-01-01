@@ -165,6 +165,105 @@ namespace MachinistButtonOptimizer
         }
 
         /// <summary>
+        /// #8004 的补充排序：钻头只剩 1 层时，如果下一层不会在一个实际 GCD 内转好，
+        /// 且空气锚或回转飞锯能在下一个 GCD 转好之前冷却完毕，就优先显示其中更快转好的那个，
+        /// 即使它此刻还在读秒；此时不先打钻头。
+        /// 掘地飞轮已就绪时优先打掘地飞轮，只有钻头将要满层/在下个 GCD 溢出，或空气锚能在下个 GCD 前转好时，
+        /// 才把钻头或空气锚排在掘地飞轮前面；钻头和空气锚都要先处理时钻头优先。
+        /// 如果掘地飞轮状态剩余时间不足两个实际 GCD，则无条件最优先掘地飞轮，避免状态过期。
+        /// </summary>
+        public static uint ChooseBigHitterAction(
+            uint original,
+            uint[] candidates,
+            bool excavatorReady,
+            float excavatorRemainingTime,
+            float gcdDuration,
+            float gcdRemaining,
+            Func<uint, CooldownState> getCooldown)
+        {
+            if (excavatorReady)
+            {
+                bool hasExcavatorCandidate = Array.IndexOf(candidates, Excavator) >= 0;
+                bool excavatorAboutToExpire =
+                    gcdDuration > 0f &&
+                    excavatorRemainingTime >= 0f &&
+                    excavatorRemainingTime < gcdDuration * 2f;
+
+                if (hasExcavatorCandidate && excavatorAboutToExpire)
+                {
+                    return Excavator;
+                }
+
+                CooldownState drill = getCooldown(Drill);
+                bool drillOverflow =
+                    drill.RemainingCharges >= 2 ||
+                    (gcdDuration > 0f &&
+                     drill.RemainingCharges == 1 &&
+                     drill.ChargeCooldownRemaining <= gcdDuration);
+
+                if (drillOverflow)
+                {
+                    return Drill;
+                }
+
+                if (Array.IndexOf(candidates, AirAnchor) >= 0)
+                {
+                    CooldownState airAnchor = getCooldown(AirAnchor);
+                    if (airAnchor.CooldownRemaining <= gcdRemaining)
+                    {
+                        return AirAnchor;
+                    }
+                }
+
+                if (hasExcavatorCandidate)
+                {
+                    return Excavator;
+                }
+            }
+            else if (gcdDuration > 0f)
+            {
+                CooldownState drill = getCooldown(Drill);
+                bool drillWillNotCapNextGcd =
+                    drill.RemainingCharges == 1 &&
+                    drill.ChargeCooldownRemaining > gcdDuration;
+
+                if (drillWillNotCapNextGcd)
+                {
+                    uint soonestActionId = 0;
+                    float soonestCooldown = float.MaxValue;
+
+                    if (Array.IndexOf(candidates, AirAnchor) >= 0)
+                    {
+                        CooldownState airAnchor = getCooldown(AirAnchor);
+                        if (airAnchor.CooldownRemaining <= gcdRemaining)
+                        {
+                            soonestActionId = AirAnchor;
+                            soonestCooldown = airAnchor.CooldownRemaining;
+                        }
+                    }
+
+                    if (Array.IndexOf(candidates, Chainsaw) >= 0)
+                    {
+                        CooldownState chainsaw = getCooldown(Chainsaw);
+                        if (chainsaw.CooldownRemaining <= gcdRemaining &&
+                            chainsaw.CooldownRemaining < soonestCooldown)
+                        {
+                            soonestActionId = Chainsaw;
+                            soonestCooldown = chainsaw.CooldownRemaining;
+                        }
+                    }
+
+                    if (soonestActionId != 0)
+                    {
+                        return soonestActionId;
+                    }
+                }
+            }
+
+            return ChooseBestAction(original, candidates, getCooldown);
+        }
+
+        /// <summary>
         /// 与 Wrath Combo 的 CalcBestAction 比较规则一致：
         /// 都不可用选最快转好的；多个可用时沿用其并列处理；充能技能先比较剩余充能。
         /// </summary>
