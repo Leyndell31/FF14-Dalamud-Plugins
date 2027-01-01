@@ -1,0 +1,15 @@
+{
+  "Author": "AkhMorn",
+  "Name": "机工技能按键优化",
+  "InternalName": "MachinistButtonOptimizer",
+  "AssemblyVersion": "1.0.0.0",
+  "Description": "独立的机工士 PvE 按键替换：狙击弹连击链、过热期热冲击与能力技切换、可拖到技能栏的专用热弹大威力入口。不会自动连按；用 /mchbtn 设置。",
+  "Punchline": "把机工士的狙击弹、热冲击和大威力技能键变成随状态变化的技能键。",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "Tags": [ "机工士", "按键替换" ],
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "LoadPriority": 0,
+  "SuppressWarnings": true
+}

@@ -1,0 +1,41 @@
+第三方许可声明
+================
+
+本插件（机工技能按键优化 / MachinistButtonOptimizer）的部分实现参考并改编自以下以 BSD 3-Clause 许可发布的开源项目：
+
+  Wrath Combo 1.0.4.29
+  Copyright (c) 2024, Puni.sh
+  https://github.com/PunishXIV/WrathCombo
+
+参考部分包括：基础连击的段数推进逻辑（#8117）、过热期热冲击与能力技的选择规则（仅 #8016）、大威力技能的候选与冷却比较逻辑（#8004），以及技能栏热弹图标的拖放与保存方式。
+
+本插件不依赖 Wrath Combo 运行，也没有打包 Wrath Combo 的程序集或资源文件；两者同时启用相同按键功能时可能冲突，请只保留一边。
+
+BSD 3-Clause License
+
+Copyright (c) 2024, Puni.sh
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

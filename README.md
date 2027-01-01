@@ -24,6 +24,7 @@ https://raw.githubusercontent.com/Leyndell31/FF14-Dalamud-Plugins/refs/heads/mai
 | 查看指定玩家装等 | 检视界面显示对方平均品级（✿0000） | [查看指定玩家装等](查看指定玩家装等/InspectItemLevel) |
 | 坐骑投影 | 把任意坐骑的模型、音效、姿势和 BGM 投影到你的坐骑上 | [坐骑投影](坐骑投影/MountModelSwap) |
 | 绿宝石兽投影为朝日小仙女 | 只把自己的绿宝石兽投影为学者的朝日小仙女，内置并自动安装 Penumbra 模组（需要 Penumbra） | [绿宝石兽投影为朝日小仙女](绿宝石兽投影为朝日小仙女/EosPetHelper) |
+| 机工技能按键优化 | 把机工士的狙击弹、热冲击和大威力技能键变成随状态变化的技能键 | [机工技能按键优化](机工技能按键优化/MachinistButtonOptimizer) |
 
 ## Penumbra 模组
 
@@ -61,6 +62,9 @@ https://raw.githubusercontent.com/Leyndell31/FF14-Dalamud-Plugins/refs/heads/mai
 
 MIT，见 [LICENSE](LICENSE)。`PlayerNameDIY` 的部分实现改编自 FFXIV_BetterFakeName（MIT），
 第三方声明见 [THIRD-PARTY-NOTICES.txt](自定义玩家名称/PlayerNameDIY/THIRD-PARTY-NOTICES.txt)。
+
+`机工技能按键优化` 的部分实现参考并改编自 Wrath Combo（BSD-3-Clause，Copyright (c) 2024, Puni.sh），
+第三方声明与完整许可见 [THIRD-PARTY-NOTICES.txt](机工技能按键优化/MachinistButtonOptimizer/THIRD-PARTY-NOTICES.txt)。
 
 Penumbra 模组中修改后的游戏资源来自《最终幻想14》，版权归 Square Enix 所有，仅用于本地视觉修改与学习交流。
 

@@ -128,5 +128,18 @@
     "DownloadLinkInstall": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/EosPetHelper/EosPetHelper.zip",
     "DownloadLinkUpdate": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/EosPetHelper/EosPetHelper.zip",
     "Punchline": "内置 Eos 模组：只把自己的绿宝石兽投影为学者的朝日小仙女；需要 Penumbra。"
+  },
+  {
+    "Author": "AkhMorn",
+    "Name": "机工技能按键优化",
+    "InternalName": "MachinistButtonOptimizer",
+    "AssemblyVersion": "1.0.0.0",
+    "ApplicableVersion": "any",
+    "DalamudApiLevel": 15,
+    "Description": "独立的机工士 PvE 按键替换：狙击弹连击链、过热期热冲击与能力技切换、可拖到技能栏的专用热弹大威力入口。不会自动连按；用 /mchbtn 设置。",
+    "RepoUrl": "https://github.com/Leyndell31/FF14-Dalamud-Plugins",
+    "DownloadLinkInstall": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/MachinistButtonOptimizer/MachinistButtonOptimizer.zip",
+    "DownloadLinkUpdate": "https://github.com/Leyndell31/FF14-Dalamud-Plugins/releases/download/MachinistButtonOptimizer/MachinistButtonOptimizer.zip",
+    "Punchline": "把机工士的狙击弹、热冲击和大威力技能键变成随状态变化的技能键。"
   }
 ]
