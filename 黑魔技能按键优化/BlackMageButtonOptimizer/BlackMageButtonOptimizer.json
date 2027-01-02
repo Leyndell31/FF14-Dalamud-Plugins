@@ -1,0 +1,15 @@
+{
+  "Author": "AkhMorn",
+  "Name": "黑魔技能按键优化",
+  "InternalName": "BlackMageButtonOptimizer",
+  "AssemblyVersion": "1.0.0.0",
+  "Description": "独立的黑魔法师 PvE 按键替换：星极火低魔力时把炽炎改为绝望，低魔力且悖论水晶亮时改为悖论，无星极档位、冰与低档火时改为爆炎，并保护 5 星极魂状态；绝望键本身始终不替换。不会自动连按；用 /blmbtn 设置。",
+  "Punchline": "根据魔力、星极档位、星极魂和悖论水晶，把黑魔法师的炽炎键换成当前更合适的技能；绝望键本身不替换。",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "Tags": [ "黑魔法师", "按键替换" ],
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "LoadPriority": 0,
+  "SuppressWarnings": true
+}

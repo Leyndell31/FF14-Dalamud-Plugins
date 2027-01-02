@@ -25,6 +25,7 @@ https://raw.githubusercontent.com/Leyndell31/FF14-Dalamud-Plugins/refs/heads/mai
 | 坐骑投影 | 把任意坐骑的模型、音效、姿势和 BGM 投影到你的坐骑上 | [坐骑投影](坐骑投影/MountModelSwap) |
 | 绿宝石兽投影为朝日小仙女 | 只把自己的绿宝石兽投影为学者的朝日小仙女，内置并自动安装 Penumbra 模组（需要 Penumbra） | [绿宝石兽投影为朝日小仙女](绿宝石兽投影为朝日小仙女/EosPetHelper) |
 | 机工技能按键优化 | 把机工士的狙击弹、热冲击和大威力技能键变成随状态变化的技能键 | [机工技能按键优化](机工技能按键优化/MachinistButtonOptimizer) |
+| 黑魔技能按键优化 | 把黑魔法师的炽炎键按魔力、星极档位、星极魂和悖论水晶替换为绝望、爆炎或悖论 | [黑魔技能按键优化](黑魔技能按键优化/BlackMageButtonOptimizer) |
 
 ## Penumbra 模组
 
